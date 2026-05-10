@@ -25,18 +25,18 @@ interface SearchableTagSelectProps {
 }
 
 /**
- * 可搜索的标签选择下拉框
+ * 可搜索的Tags选择下拉框
  */
 function SearchableTagSelect({
   tags = [],
   value,
   onChange,
-  placeholder = '搜索标签...',
+  placeholder = 'Search tags...',
   showAllOption = false,
   showNoneOption = false,
-  allLabel = '全部',
-  noneLabel = '无标签',
-  hasLabel = '有标签',
+  allLabel = 'All',
+  noneLabel = 'No tags',
+  hasLabel = 'Has tags',
   className = ''}: SearchableTagSelectProps) {
   const { theme } = useApp()
   const accent = useMemo(() => getThemeAccent(theme), [theme])
@@ -47,7 +47,7 @@ function SearchableTagSelect({
   const panelRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // 点击外部关闭
+  // 点击外部Close
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !isPointerInsideContainer(e, [containerRef.current, panelRef.current])) {
@@ -66,15 +66,15 @@ function SearchableTagSelect({
     }
   }, [open])
 
-  // 过滤标签
+  // 过滤Tags
   const filteredTags = tags.filter(tag => 
     tag.name.toLowerCase().includes(search.toLowerCase())
   )
 
-  // 获取当前选中的标签
+  // 获取当前选中的Tags
   const selectedTag = tags.find(t => t.id === value)
 
-  // 选择标签
+  // 选择Tags
   const handleSelect = (tagId: string | null) => {
     onChange(tagId)
     setOpen(false)
@@ -105,7 +105,7 @@ function SearchableTagSelect({
             type="button" 
             onClick={(e) => { e.stopPropagation(); onChange(null); setSearch('') }} 
             className={`p-1.5 mr-1 rounded-lg hover:bg-muted/50 hover:bg-red-500/10 transition-all hover:scale-110 active:scale-95`}
-            title="清空"
+            title="Clear"
           >
             <X size={14} className="text-red-500" strokeWidth={2.5} />
           </button>
@@ -122,7 +122,7 @@ function SearchableTagSelect({
           className={`absolute left-0 right-0 top-full mt-2 glass-card border border-border rounded-xl shadow-xl z-50 overflow-hidden`}
         >
             <div className="max-h-56 overflow-y-auto">
-            {/* 全部选项 */}
+            {/* All选项 */}
             {showAllOption && (
               <button
                 type="button"
@@ -136,7 +136,7 @@ function SearchableTagSelect({
               </button>
             )}
 
-            {/* 有标签选项 */}
+            {/* Has tags选项 */}
             {showNoneOption && (
               <button
                 type="button"
@@ -150,7 +150,7 @@ function SearchableTagSelect({
               </button>
             )}
 
-            {/* 无标签选项 */}
+            {/* No tags选项 */}
             {showNoneOption && (
               <button
                 type="button"
@@ -164,7 +164,7 @@ function SearchableTagSelect({
               </button>
             )}
 
-            {/* 标签列表 */}
+            {/* Tags列表 */}
             {filteredTags.length > 0 ? (
               filteredTags.map(tag => (
                 <button
@@ -181,7 +181,7 @@ function SearchableTagSelect({
               ))
             ) : search ? (
               <div className={`px-4 py-6 text-center text-sm text-muted-foreground`}>
-                未找到匹配的标签
+                No matching tags found
               </div>
             ) : null}
           </div>

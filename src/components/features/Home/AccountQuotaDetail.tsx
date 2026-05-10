@@ -11,7 +11,7 @@ import { Stack, Group, Text } from '@/components/shared/layout'
 import { getThemeAccent } from '../KiroConfig/themeAccent'
 import { useMemo } from 'react'
 
-// 当前账号配额详情
+// Current accountQuota详情
 function AccountQuotaDetail({
   currentAccount,
   currentQuotaInfo,
@@ -38,7 +38,7 @@ function AccountQuotaDetail({
   const isTrial = subInfo?.subscriptionTitle?.toLowerCase()?.includes('trial') || 
                   subInfo?.subscriptionTitle?.toLowerCase()?.includes('free')
   
-  // 计算剩余天数
+  // 计算Days Remaining
   let daysUntilReset = null
   let resetTimestamp = null
   
@@ -219,7 +219,7 @@ function MonthlyUsageProgress({ currentPercent, currentUsed, currentQuota, accen
   )
 }
 
-// 订阅详情
+// Subscription详情
 function SubscriptionDetails({ subInfo, overageConfig, colors, t }) {
   return (
     <Card
@@ -332,7 +332,7 @@ function QuotaBreakdown({ mainUsed, mainLimit, mainPercent, freeTrial, bonuses, 
         {/* 基础额度 */}
         <QuotaRow label={t('home.base')} used={mainUsed} limit={mainLimit} percent={mainPercent} color="blue" expiry={null} accent={accent} colors={colors} t={t} />
 
-        {/* 试用额度 */}
+        {/* Trial额度 */}
         {freeTrial && freeTrial.usageLimit > 0 && (
           <QuotaRow
             label={t('home.trial')}
@@ -347,11 +347,11 @@ function QuotaBreakdown({ mainUsed, mainLimit, mainPercent, freeTrial, bonuses, 
           />
         )}
 
-        {/* 奖励额度 */}
+        {/* Bonus额度 */}
         {bonuses.map((bonus, idx) => (
           <QuotaRow
             key={idx}
-            label={bonus.displayName?.substring(0, 4) || `奖励${idx+1}`} 
+            label={bonus.displayName?.substring(0, 4) || `Bonus ${idx+1}`} 
             used={Math.round(bonus.currentUsage ?? 0)} 
             limit={Math.round(bonus.usageLimit ?? 0)} 
             percent={bonus.usageLimit > 0 ? ((bonus.currentUsage ?? 0) / bonus.usageLimit * 100) : 0}
@@ -395,7 +395,7 @@ function QuotaRow({ label, used, limit, percent, color, expiry, accent, colors, 
   return (
     <div className="flex items-center gap-2">
       <div className={`w-2 h-2 rounded-full ${c.dot} shrink-0`} />
-      <span className={`text-xs ${c.text} w-14 shrink-0`} title={expiryStr ? `${expiryStr} ${t?.('home.expires') || '到期'}` : ''}>{label}</span>
+      <span className={`text-xs ${c.text} w-14 shrink-0`} title={expiryStr ? `${expiryStr} ${t?.('home.expires') || 'expires'}` : ''}>{label}</span>
       <div className={`flex-1 h-1.5 ${c.barBg} rounded-full overflow-hidden`}>
         <div className={`h-full rounded-full ${c.bar} transition-all`} style={{ width: `${percent}%` }} />
       </div>

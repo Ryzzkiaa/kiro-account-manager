@@ -64,7 +64,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
   // 当前登录的本地 token
   const [localToken, setLocalToken] = useState<any>(null)
   
-  // 用于管理复制提示的timer
+  // 用于管理Copy提示的timer
   const copiedTimerRef = useRef<NodeJS.Timeout | null>(null)
   
   // 切换账号 hook
@@ -79,7 +79,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
     invoke<any>('get_kiro_local_token').then(setLocalToken).catch(() => setLocalToken(null))
   }, [])
 
-  // 加载标签定义
+  // 加载Tags定义
   const loadTagDefinitions = useCallback(() => {
     getTags()
       .then(tags => {
@@ -90,7 +90,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
       })
   }, [])
 
-  // 加载分组定义
+  // 加载Group定义
   const loadGroupDefinitions = useCallback(() => {
     getGroups().then(setGroupDefinitions).catch(() => {})
   }, [])
@@ -202,11 +202,11 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
         showError(t('accounts.accountBanned'))
       } else if (errorMsg.includes('AUTH_ERROR')) {
         // AUTH_ERROR: 静默处理，不弹窗
-        console.log('[Sync] Token 已失效，已自动标记账号状态')
+        console.log('[Sync] Token invalid, account status automatically updated')
       } else if (errorMsg.includes('401') || errorMsg.includes('invalid')) {
         showError(t('accounts.tokenInvalid'))
       } else if (errorMsg.includes('error sending request') || errorMsg.includes('connection') || errorMsg.includes('network') || errorMsg.includes('timeout')) {
-        showError('❌ 网络连接失败\n\n可能原因：\n• 网络不稳定\n• 代理设置有误\n• 防火墙拦截\n\n解决方法：\n1. 检查网络连接\n2. 检查代理设置\n3. 关闭防火墙或添加白名单')
+        showError('❌ Network connection failed\n\nPossible causes:\n• Unstable network\n• Incorrect proxy settings\n• Firewall blocking\n\nSolutions:\n1. Check network connection\n2. Check proxy settings\n3. Disable firewall or add to whitelist')
       } else {
         showError(errorMsg.slice(0, 100))
       }
@@ -221,19 +221,19 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
       const account = await invoke<any>('refresh_account_token', { id })
       patchAccountLocally(account)
       clearAvailableModelsState(id)
-      showSuccess('Token 刷新成功')
+      showSuccess('Token refreshed successfully')
       return { success: true, account }
     } catch (e) {
       const errorMsg = String(e)
       if (errorMsg.includes('BANNED')) {
-        showError('账号已封禁')
+        showError('Account banned')
       } else if (errorMsg.includes('AUTH_ERROR')) {
-        // AUTH_ERROR: 静默处理，不弹窗（账号已自动标记为 invalid）
-        console.log('[Refresh] Token 已失效，已自动标记账号状态')
+        // AUTH_ERROR: 静默处理，不弹窗（账号已Auto标记为 invalid）
+        console.log('[Refresh] Token invalid, account status automatically updated')
       } else if (errorMsg.includes('401') || errorMsg.includes('invalid')) {
-        showError('Token 无效，刷新失败')
+        showError('Token invalid, refresh failed')
       } else if (errorMsg.includes('error sending request') || errorMsg.includes('connection') || errorMsg.includes('network') || errorMsg.includes('timeout')) {
-        showError('❌ 网络连接失败\n\n可能原因：\n• 网络不稳定\n• 代理设置有误\n• 防火墙拦截\n\n解决方法：\n1. 检查网络连接\n2. 检查代理设置\n3. 关闭防火墙或添加白名单')
+        showError('❌ Network connection failed\n\nPossible causes:\n• Unstable network\n• Incorrect proxy settings\n• Firewall blocking\n\nSolutions:\n1. Check network connection\n2. Check proxy settings\n3. Disable firewall or add to whitelist')
       } else {
         showError(errorMsg.slice(0, 100))
       }
@@ -243,18 +243,18 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
     }
   }, [clearAvailableModelsState, patchAccountLocally])
 
-  // 获取所有标签（从标签定义中获取）
+  // 获取所Has tags（从Tags定义中获取）
   const allTags = useMemo(() => {
-    // 收集账号中使用的标签 ID（从 tagLinks 中提取）
+    // 收集账号中使用的Tags ID（从 tagLinks 中提取）
     const usedTagIds = new Set<string>()
     accounts.forEach(a => {
       if (a.tagLinks) a.tagLinks.forEach((link: any) => usedTagIds.add(link.tagId))
     })
-    // 返回被使用的标签定义
+    // 返回被使用的Tags定义
     return tagDefinitions.filter(t => usedTagIds.has(t.id))
   }, [accounts, tagDefinitions])
 
-  // 当选中的标签不存在时，重置筛选（排除 __none__ 和 __has__ 特殊值）
+  // 当选中的Tags不存在时，重置筛选（排除 __none__ and __has__ 特殊值）
   useEffect(() => {
     if (selectedTag && selectedTag !== '__none__' && selectedTag !== '__has__' && !allTags.find(t => t.id === selectedTag)) {
       setSelectedTag(null)
@@ -406,14 +406,14 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
   
   // 删除单个账号
   const handleDelete = useCallback(async (id: string) => {
-    // 防呆：检查是否是当前账号
+    // 防呆：检查是否是Current account
     const account = accounts.find(a => a.id === id)
     const isCurrent = localToken?.refreshToken && account?.refreshToken === localToken.refreshToken
     
     if (isCurrent) {
       const confirmed = await showConfirm(
-        '⚠️ 删除当前账号',
-        '您正在删除当前使用的账号！\n\n删除后 Kiro IDE 将无法使用，需要重新登录。\n\n确定要删除吗？'
+        '⚠️ Delete current account',
+        'You are deleting the currently active account!\n\nKiro IDE will stop working and require a new login.\n\nDelete anyway?'
       )
       if (!confirmed) return
     } else {
@@ -429,7 +429,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
   const handleDeleteRemote = useCallback(async (account: any) => {
     const confirmed = await showConfirm(
       '⚠️ ' + t('accountCard.deleteRemote'),
-      '远程删除将从 AWS 服务端注销此账号！\n\n此操作不可恢复，账号将永久失效。\n\n' + t('accountCard.deleteRemoteConfirm')
+      'Remote delete will deregister this account from the AWS server!\n\nThis action is irreversible and the account will be permanently disabled.\n\n' + t('accountCard.deleteRemoteConfirm')
     )
     if (confirmed) {
       try {
@@ -445,14 +445,14 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
   const onBatchDelete = useCallback(async () => {
     if (selectedIds.length === 0) return
     
-    // 防呆：检查是否包含当前账号
+    // 防呆：检查是否包含Current account
     const currentAccount = accounts.find(a => localToken?.refreshToken && a.refreshToken === localToken.refreshToken)
     const includesCurrent = currentAccount && selectedIds.includes(currentAccount.id)
     
     if (includesCurrent) {
       const confirmed = await showConfirm(
-        '⚠️ 批量删除包含当前账号',
-        `您选择了 ${selectedIds.length} 个账号，其中包含当前使用的账号！\n\n删除后 Kiro IDE 将无法使用，需要重新登录。\n\n确定要删除吗？`
+        '⚠️ Batch delete includes current account',
+        `You selected ${selectedIds.length} accounts, including the one currently in use!\n\nDeleting will prevent Kiro IDE from working and require a new login.\n\nDelete anyway?`
       )
       if (!confirmed) return
     } else {
@@ -476,7 +476,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
         onImport={() => setShowImportModal(true)}
         onExport={async () => {
           if (selectedIds.length === 0) {
-            showError(t('accounts.exportSelectFirst') || '请先选择要导出的账号')
+            showError(t('accounts.exportSelectFirst') || 'Select the accounts to export first')
             return
           }
           handleExport(selectedIds)
@@ -484,7 +484,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
         onRefresh={loadAccounts}
         onRefreshAll={async () => {
           if (selectedIds.length === 0) {
-            showError(t('accounts.refreshSelectFirst') || '请先选择要刷新的账号')
+            showError(t('accounts.refreshSelectFirst') || 'Select the accounts to refresh first')
             return
           }
           batchRefreshAccounts(selectedIds, accounts)
@@ -521,12 +521,12 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
               </svg>
             </div>
             <h3 className={`text-xl font-bold text-foreground mb-2`}>
-              {searchTerm || selectedGroup || selectedTag || selectedStatus ? '没有找到匹配的账号' : '还没有账号'}
+              {searchTerm || selectedGroup || selectedTag || selectedStatus ? 'No matching accounts found' : 'No accounts yet'}
             </h3>
             <p className={`text-sm text-muted-foreground mb-6`}>
               {searchTerm || selectedGroup || selectedTag || selectedStatus
-                ? '试试调整筛选条件或搜索关键词'
-                : '导入账号开始管理你的 Kiro IDE 账户'}
+                ? 'Try adjusting the filter or search keyword'
+                : 'Import accounts to start managing your Kiro IDE accounts'}
             </p>
             {!searchTerm && !selectedGroup && !selectedTag && !selectedStatus && (
               <button
@@ -534,7 +534,7 @@ function AccountManager({ onNavigate }: AccountManagerProps) {
                 className={`px-6 py-3 rounded-xl text-sm font-medium text-white bg-gradient-to-r ${accent.gradientFrom} ${accent.gradientTo} shadow-lg ${accent.shadow} hover:shadow-xl transition-all duration-200 hover:scale-105 flex items-center gap-2 mx-auto cursor-pointer`}
               >
                 <Upload size={18} />
-                导入账号
+                Import Account
               </button>
             )}
           </div>

@@ -11,7 +11,7 @@ import { isPointerInsideContainer } from './utils/pointerInside'
 import React from 'react'
 
 const SUBSCRIPTION_OPTIONS = [
-  { value: '', label: '全部' },
+  { value: '', label: 'All' },
   { value: 'FREE', label: 'FREE' },
   { value: 'KIRO FREE', label: 'KIRO FREE' },
   { value: 'KIRO PRO', label: 'KIRO PRO' },
@@ -19,22 +19,22 @@ const SUBSCRIPTION_OPTIONS = [
   { value: 'KIRO POWER', label: 'KIRO POWER' },
 ]
 const STATUS_OPTIONS = [
-  { value: '', label: '全部' },
-  { value: 'normal', label: '正常' },
-  { value: 'capped', label: '封顶' },
-  { value: 'banned', label: '封禁' },
-  { value: 'invalid', label: '失效' },
-  { value: 'expired', label: '过期' },
+  { value: '', label: 'All' },
+  { value: 'normal', label: 'Active' },
+  { value: 'capped', label: 'Capped' },
+  { value: 'banned', label: 'Banned' },
+  { value: 'invalid', label: 'Invalid' },
+  { value: 'expired', label: 'Expired' },
 ]
 const PROVIDER_OPTIONS = [
-  { value: '', label: '全部' },
+  { value: '', label: 'All' },
   { value: 'Google', label: 'Google' },
   { value: 'Github', label: 'Github' },
   { value: 'BuilderId', label: 'BuilderId' },
   { value: 'Enterprise', label: 'Enterprise' },
 ]
 const USAGE_RANGE_OPTIONS = [
-  { value: '', label: '全部' },
+  { value: '', label: 'All' },
   { value: '0-500', label: '0-500' },
   { value: '500-1000', label: '500-1000' },
   { value: '1000-2000', label: '1000-2000' },
@@ -89,7 +89,7 @@ function FilterField({ label, hint, active, accent, children, fullWidth = false 
         </div>
         {active && (
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${accent.bgSoft} ${accent.text}`}>
-            已设置
+            Set
           </span>
         )}
       </div>
@@ -135,7 +135,7 @@ function FilterSelect({ label, hint, value, options, onChange, onClear, accent }
               onClear?.()
             }}
             className={`cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-muted/50 hover:bg-red-500/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500/60`}
-            title="清空"
+            title="Clear"
           >
             <X size={12} className="text-red-500" strokeWidth={2.5} />
           </button>
@@ -257,7 +257,7 @@ function FilterDropdown({
                     )}
                   </div>
                   <p className={`mt-1 text-xs text-muted-foreground`}>
-                    组合分组、标签、状态和配额条件，快速收敛账号列表。
+                    Combine group, tag, status and quota filters to quickly narrow down the account list.
                   </p>
                 </div>
               </div>
@@ -268,14 +268,14 @@ function FilterDropdown({
                     className={`cursor-pointer text-xs text-muted-foreground hover:text-red-500 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-red-500/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500/60`}
                   >
                     <X size={12} strokeWidth={2.5} />
-                    清空
+                    Clear
                   </button>
                 )}
                 <button
                   onClick={() => setOpen(false)}
                   type="button"
-                  aria-label="关闭筛选面板"
-                  title="关闭筛选面板"
+                  aria-label="Close filter panel"
+                  title="Close filter panel"
                   className={`cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground hover:bg-muted/50 transition-all duration-200 hover:scale-[1.02] active:scale-95 focus:outline-none focus:ring-2 ${accent.ring}`}
                 >
                   <X size={15} strokeWidth={2.5} />
@@ -300,8 +300,8 @@ function FilterDropdown({
           <div className="p-4 space-y-4 max-h-[480px] overflow-y-auto custom-scrollbar max-w-full">
             {allTags.length > 0 && (
               <SectionCard
-                title="基础筛选"
-                subtitle="优先按标签缩小范围，适合高频定位。"
+                title="Basic filter"
+                subtitle="Narrow down by tags first. Good for frequent targeting."
               >
                 <div>
                   <label className={`block text-xs font-medium text-muted-foreground mb-2`}>
@@ -311,25 +311,25 @@ function FilterDropdown({
                     tags={allTags}
                     value={selectedTag}
                     onChange={onTagFilter}
-                    placeholder={t('tags.searchPlaceholder') || '搜索标签...'}
+                    placeholder={t('tags.searchPlaceholder') || 'Search tags...'}
                     showAllOption={true}
                     showNoneOption={true}
                     allLabel={t('tags.all')}
                     noneLabel={t('tags.noTags')}
-                    hasLabel={t('tags.hasTags') || '有标签'}
+                    hasLabel={t('tags.hasTags') || 'Has tags'}
                   />
                 </div>
               </SectionCard>
             )}
 
             <SectionCard
-              title="高级筛选"
-              subtitle="按订阅、状态、登录方式、使用量和分组进一步精确收敛。"
+              title="Advanced filter"
+              subtitle="Further narrow down by subscription, status, login method, usage and group."
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FilterSelect
                   label={t('filter.subscription')}
-                  hint="适合快速筛出不同套餐层级的账号。"
+                  hint="Good for quickly filtering accounts by plan tier."
                   value={filters.subscriptions?.length > 0 ? filters.subscriptions[0] : ''}
                   options={SUBSCRIPTION_OPTIONS}
                   onChange={(value: string) => onFiltersChange({ ...filters, subscriptions: [value] })}
@@ -339,7 +339,7 @@ function FilterDropdown({
 
                 <FilterSelect
                   label={t('filter.status')}
-                  hint="查看正常、封顶、失效等当前状态。"
+                  hint="View current statuses such as Active, Capped, Invalid."
                   value={filters.statuses?.length > 0 ? filters.statuses[0] : ''}
                   options={STATUS_OPTIONS}
                   onChange={(value: string) => onFiltersChange({ ...filters, statuses: [value] })}
@@ -349,7 +349,7 @@ function FilterDropdown({
 
                 <FilterSelect
                   label={t('filter.provider')}
-                  hint="按登录来源区分 Google、GitHub 等账号。"
+                  hint="Separate accounts by login source such as Google, GitHub, etc."
                   value={filters.providers?.length > 0 ? filters.providers[0] : ''}
                   options={PROVIDER_OPTIONS}
                   onChange={(value: string) => onFiltersChange({ ...filters, providers: [value] })}
@@ -358,8 +358,8 @@ function FilterDropdown({
                 />
 
                 <FilterSelect
-                  label="使用量"
-                  hint="快速关注不同 usage 区间的账号。"
+                  label="Usage"
+                  hint="Quickly focus on accounts in different usage ranges."
                   value={filters.usageRange || ''}
                   options={USAGE_RANGE_OPTIONS}
                   onChange={(value: string) => onFiltersChange({ ...filters, usageRange: value })}
@@ -369,8 +369,8 @@ function FilterDropdown({
 
                 {allGroups.length > 0 && (
                   <FilterField
-                    label={t('groups.title') || '分组'}
-                    hint="不常用时放最后，需要时也能直接搜索或切到有/无分组。"
+                    label={t('groups.title') || 'Group'}
+                    hint="Less-used items are shown last. When needed, search directly or switch to with/without group."
                     active={Boolean(selectedGroup)}
                     accent={accent}
                     fullWidth
@@ -379,12 +379,12 @@ function FilterDropdown({
                       tags={allGroups}
                       value={selectedGroup}
                       onChange={onGroupFilter}
-                      placeholder={t('groups.searchPlaceholder') || '搜索分组...'}
+                      placeholder={t('groups.searchPlaceholder') || 'Search groups...'}
                       showAllOption={true}
                       showNoneOption={true}
-                      allLabel={t('groups.all') || '全部'}
-                      noneLabel={t('groups.noGroup') || '无分组'}
-                      hasLabel={t('groups.hasGroup') || '有分组'}
+                      allLabel={t('groups.all') || 'All'}
+                      noneLabel={t('groups.noGroup') || 'No group'}
+                      hasLabel={t('groups.hasGroup') || 'Has group'}
                     />
                   </FilterField>
                 )}
@@ -399,14 +399,14 @@ function FilterDropdown({
                   onClick={clearAll}
                   className="cursor-pointer rounded-lg px-3 py-2 text-xs font-medium text-red-500 transition-all duration-200 hover:bg-red-500/10 focus:outline-none focus:ring-2 focus:ring-red-500/60"
                 >
-                  一键清空
+                  Clear All
                 </button>
               )}
               <button
                 onClick={() => setOpen(false)}
                 className={`cursor-pointer rounded-lg px-3 py-2 text-xs font-medium ${accent.text} ${accent.bgSoft} transition-all duration-200 hover:opacity-90 focus:outline-none focus:ring-2 ${accent.ring}`}
               >
-                完成
+                Done
               </button>
             </div>
           </div>

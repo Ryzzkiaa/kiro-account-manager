@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
-// 骨架屏加载状态
+// 骨架屏加载Status
 function LoadingSkeleton({ colors }) {
   return (
     <div className={`h-full overflow-auto glass-main`}>

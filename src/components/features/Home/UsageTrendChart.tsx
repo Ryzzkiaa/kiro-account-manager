@@ -1,4 +1,4 @@
-﻿// 使用量趋势图组件
+// Usage趋势图组件
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useState, useEffect } from 'react'
@@ -21,7 +21,7 @@ export default function UsageTrendChart({ accounts, stats }) {
         // 加载历史记录
         const history = await invoke('get_usage_history').catch(() => ({ entries: [] }))
 
-        // 记录当天的使用量
+        // 记录当天的Usage
         if (accounts.length > 0) {
           const now = new Date()
           const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
@@ -77,7 +77,7 @@ export default function UsageTrendChart({ accounts, stats }) {
               />
             ))}
 
-            {/* Y 轴标签 */}
+            {/* Y 轴Tags */}
             {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => (
               <text
                 key={i}
@@ -89,7 +89,7 @@ export default function UsageTrendChart({ accounts, stats }) {
               </text>
             ))}
 
-            {/* 使用量折线 */}
+            {/* Usage折线 */}
             {(() => {
               const points = usageHistory.map((h, i) => {
                 const x = 50 + (340 / Math.max(usageHistory.length - 1, 1)) * i
@@ -142,7 +142,7 @@ export default function UsageTrendChart({ accounts, stats }) {
               )
             })()}
 
-            {/* X 轴日期标签 */}
+            {/* X 轴日期Tags */}
             {usageHistory
               .filter((_, i) => i === 0 || i === usageHistory.length - 1 || i % Math.ceil(usageHistory.length / 5) === 0)
               .map((h) => {

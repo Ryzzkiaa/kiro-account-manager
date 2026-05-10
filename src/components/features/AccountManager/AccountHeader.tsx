@@ -100,7 +100,7 @@ function AccountHeader({
     setLocalSearchTerm(searchTerm)
   }, [searchTerm])
 
-  // 点击外部关闭搜索框
+  // 点击外部Close搜索框
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (searchExpanded && searchRef.current && !searchRef.current.contains(e.target as Node) && !localSearchTerm) {
@@ -124,7 +124,7 @@ function AccountHeader({
               <h1 className={`text-xl font-bold text-foreground`}>
                 {t('common.selected')} {selectedCount} {t('accounts.title')}
               </h1>
-              <p className={`text-xs text-muted-foreground`}>批量操作模式</p>
+              <p className={`text-xs text-muted-foreground`}>Batch Mode</p>
             </div>
           </div>
         ) : (
@@ -139,7 +139,7 @@ function AccountHeader({
           </div>
         )}
 
-        {/* 右侧：搜索和操作 */}
+        {/* 右侧：搜索and操作 */}
         <div className="flex items-center gap-3">
           {selectedCount === 0 && (
             <>
@@ -163,7 +163,7 @@ function AccountHeader({
                           onSearchChange('')
                         }}
                         className={`absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-muted/50 transition-all hover:scale-110 cursor-pointer`}
-                        title="清空"
+                        title="Clear"
                       >
                         <X size={16} className={"text-muted-foreground"} />
                       </button>
@@ -264,14 +264,14 @@ function AccountHeader({
                 <button
                   onClick={() => onSelectAll()}
                   className={`cursor-pointer p-2.5 rounded-lg glass-card border border-border hover:bg-muted/50 transition-all duration-200 hover:shadow-md focus:outline-none focus:ring-2 ${accent.ring}`}
-                  title="全选"
+                  title="Select all"
                 >
                   <CheckSquare size={16} className={accent.text} />
                 </button>
                 <button
                   onClick={onDeselectAll}
                   className={`cursor-pointer p-2.5 rounded-lg glass-card border border-border hover:bg-muted/50 transition-all duration-200 hover:shadow-md focus:outline-none focus:ring-2 ${accent.ring}`}
-                  title="取消全选"
+                  title="Deselect all"
                 >
                   <Square size={16} className={"text-muted-foreground"} />
                 </button>
@@ -279,10 +279,10 @@ function AccountHeader({
               <button
                 onClick={onBatchEdit}
                 className={`px-4 py-2.5 text-sm font-medium rounded-xl flex items-center gap-2 transition-all duration-200 hover:shadow-lg cursor-pointer bg-gradient-to-br ${accent.gradientFrom} ${accent.gradientTo} text-white shadow-md ${accent.shadow}`}
-                title="批量编辑（标签和分组）"
+                title="Batch Edit（TagsandGroup）"
               >
                 <Edit size={16} />
-                批量编辑 ({selectedCount})
+                Batch Edit ({selectedCount})
               </button>
               <button
                 onClick={onBatchDelete}

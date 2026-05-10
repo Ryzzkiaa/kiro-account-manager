@@ -28,7 +28,7 @@ interface QuotaCardProps {
   t: any;
 }
 
-// 配额卡片组件（优化性能）
+// Quota卡片组件（优化性能）
 const QuotaCard = memo(({ title, used, quota, icon, status, expiry, colors, t }: QuotaCardProps) => {
   const isActive = status === 'ACTIVE'
   const hasQuota = quota > 0
@@ -42,18 +42,18 @@ const QuotaCard = memo(({ title, used, quota, icon, status, expiry, colors, t }:
       <div className="flex items-center gap-2 mb-3">
         <div className={`w-2.5 h-2.5 rounded-full ${
           hasQuota && isActive
-            ? title.includes('试用')
+            ? title.includes('Trial')
               ? 'bg-cyan-500 shadow-lg shadow-cyan-500/50'
-              : title.includes('奖励')
+              : title.includes('Bonus')
                 ? 'bg-purple-500 shadow-lg shadow-purple-500/50'
                 : 'bg-blue-500 shadow-lg shadow-blue-500/50'
             : 'bg-gray-400'
         }`}></div>
         <span className={`text-xs font-medium uppercase tracking-wide ${
           hasQuota && isActive
-            ? title.includes('试用')
+            ? title.includes('Trial')
               ? 'text-cyan-500'
-              : title.includes('奖励')
+              : title.includes('Bonus')
                 ? 'text-purple-500'
                 : "text-muted-foreground"
             : "text-muted-foreground"
@@ -176,17 +176,17 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
       
       // 如果有警告，显示提示
       if (result.warning) {
-        await showError('同步警告', result.warning)
+        await showError('Sync warning', result.warning)
       }
       
-      // 封禁账号额度为 0
+      // Banned账号额度为 0
       const isBanned = isBannedStatus(updated)
       const quota = isBanned ? 0 : (updated.usageData?.usageBreakdownList?.[0]?.usageLimit ?? 0)
       const used = updated.usageData?.usageBreakdownList?.[0]?.currentUsage ?? 0
       setForm(prev => ({ ...prev, quota, used, status: updated.status }))
     } catch (e) {
       const errorMsg = String(e)
-      let status = '刷新失败'
+      let status = 'Refresh failed'
       if (errorMsg.includes('BANNED')) {
         status = 'banned'
       } else if (errorMsg.includes('AUTH_ERROR') || errorMsg.includes('401') || errorMsg.includes('invalid')) {
@@ -208,19 +208,19 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
     copiedTimerRef.current = setTimeout(() => setCopied(null), 1500)
   }
 
-  // 从 usageData 读取免费试用和奖励信息
+  // 从 usageData 读取免费TrialandBonus信息
   const breakdown = currentAccount.usageData?.usageBreakdownList?.[0]
   const freeTrialInfo = breakdown?.freeTrialInfo
   const bonuses = breakdown?.bonuses || []
   const now = Date.now()
   
-  // 检查试用是否过期
+  // 检查Trial是否Expired
   const trialExpiry = freeTrialInfo?.freeTrialExpiry ? freeTrialInfo.freeTrialExpiry * 1000 : 0
   const trialActive = freeTrialInfo?.freeTrialStatus === 'ACTIVE' || (trialExpiry > now)
   const freeTrialQuota = trialActive ? (freeTrialInfo?.usageLimit || 0) : 0
   const freeTrialUsed = trialActive ? (freeTrialInfo?.currentUsage || 0) : 0
   
-  // 检查每个奖励是否过期（只计入未过期且状态为 ACTIVE 的奖励）
+  // 检查每个Bonus是否Expired（只计入未Expired且Status为 ACTIVE 的Bonus）
   let bonusQuota = 0, bonusUsed = 0
   bonuses.forEach(b => {
     const expiry = b.expiresAt ? b.expiresAt * 1000 : Infinity
@@ -292,7 +292,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
                 <span>{t('detail.addedAt')} {currentAccount.addedAt?.split(' ')[0]}</span>
               </div>
               
-              {/* 机器码 */}
+              {/* Machine ID */}
               {currentAccount.machineId && (
                 <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/30`}>
                   <span className={`text-[10px] font-medium text-muted-foreground`}>Machine ID:</span>
@@ -314,7 +314,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
         
         {/* Body - 使用 DialogBody 的 noPadding，自己控制每个区域的 padding */}
         <DialogBody noPadding>
-          {/* 配额总览 */}
+          {/* Quota总览 */}
           <div className={`border-b border-border px-6 py-4`}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -365,7 +365,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
             </div>
             
             <div className="grid grid-cols-3 gap-3">
-              {/* 主配额卡片 */}
+              {/* 主Quota卡片 */}
               <QuotaCard
                 title={t('detail.mainQuota')}
                 used={form.used}
@@ -376,7 +376,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
                 t={t}
               />
               
-              {/* 试用配额卡片 */}
+              {/* TrialQuota卡片 */}
               <QuotaCard
                 title={t('detail.freeTrial')}
                 used={freeTrialUsed}
@@ -388,7 +388,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
                 t={t}
               />
               
-              {/* 奖励配额卡片 */}
+              {/* BonusQuota卡片 */}
               <QuotaCard
                 title={t('detail.bonusTotal')}
                 used={bonusUsed}
@@ -444,11 +444,11 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
               </div>
             )}
             
-            {/* 订阅信息 */}
+            {/* Subscription Info */}
             <div className="mt-6 pt-5 border-t border-border">
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-lg">📋</span>
-                <span className={`text-sm font-medium text-foreground`}>订阅信息</span>
+                <span className={`text-sm font-medium text-foreground`}>Subscription Info</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className={`p-3 rounded-lg bg-muted/30`}>
@@ -535,7 +535,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
             </div>
           </div>
 
-          {/* Token 凭证 JSON 视图 */}
+          {/* Token credentials JSON 视图 */}
           <TokenJsonView account={account} />
 
           {/* 账户可用模型 */}
@@ -552,7 +552,7 @@ function AccountDetailModal({ account, onClose }: AccountDetailModalProps) {
                 onClick={() => fetchModels(true)}
                 disabled={modelsLoading}
                 className="p-1.5 rounded-lg hover:bg-muted/50 transition-colors disabled:opacity-50"
-                title="强制刷新模型列表"
+                title="Force refresh model list"
               >
                 <RefreshCw size={14} className={modelsLoading ? "animate-spin text-muted-foreground" : "text-muted-foreground"} />
               </button>

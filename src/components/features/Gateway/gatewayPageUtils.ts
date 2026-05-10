@@ -151,40 +151,40 @@ export const createGatewayFieldErrors = (config: any) => {
   const clientApiKeys = parseClientApiKeys(config?.clientApiKeysText || config?.apiKey)
 
   if (!host) {
-    errors.host = '监听地址不能为空'
+    errors.host = 'Listen address cannot be empty'
   } else if (!isValidGatewayHost(host)) {
-    errors.host = '监听地址必须是 localhost、IPv4 或 IPv6 地址'
+    errors.host = 'Listen address must be localhost, an IPv4 or IPv6 address'
   }
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    errors.port = '端口必须在 1-65535 之间'
+    errors.port = 'Port must be between 1 and 65535'
   }
 
   if (!region) {
-    errors.region = 'region 不能为空'
+    errors.region = 'Region cannot be empty'
   } else if (!(ALLOWED_REGIONS as readonly string[]).includes(region)) {
-    errors.region = `region 不受支持: ${region}`
+    errors.region = `Region not supported: ${region}`
   }
 
   if (!['single', 'group', 'pool'].includes(accountMode)) {
-    errors.accountMode = 'accountMode 必须是 single/group/pool'
+    errors.accountMode = 'accountMode must be single/group/pool'
   } else if (accountMode === 'single' && !String(config?.accountId || '').trim()) {
-    errors.accountId = 'single 模式必须选择账号'
+    errors.accountId = 'Single mode requires selecting an account'
   } else if (accountMode === 'group' && !String(config?.groupId || '').trim()) {
-    errors.groupId = 'group 模式必须选择分组'
+    errors.groupId = 'Group mode requires selecting a group'
   }
 
   if (!clientApiKeys.length) {
-    errors.clientApiKeysText = '必须至少填写一个客户端 API Key'
+    errors.clientApiKeysText = 'At least one client API key must be provided'
   }
 
   if (!localOnly && !allowedIps.length) {
-    errors.allowedIpsText = '允许远程访问时必须至少配置一个白名单来源 IP'
+    errors.allowedIpsText = 'At least one whitelisted source IP must be configured to allow remote access'
   }
 
   const invalidAllowlistEntry = allowedIps.find(entry => !isValidAllowlistEntry(entry))
   if (invalidAllowlistEntry) {
-    errors.allowedIpsText = `白名单条目无效: ${invalidAllowlistEntry}`
+    errors.allowedIpsText = `Invalid allowlist entry: ${invalidAllowlistEntry}`
   }
 
   return errors
@@ -268,7 +268,7 @@ export const buildClientSamples = (baseUrl: string, apiKey: string | string[]): 
     '  -d "{\\"model\\":\\"claude-sonnet-4-5-20250929\\",\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"hello\\"}]}"',
   ].join('\n')
 
-  // Claude Code 配置（~/.claude/settings.json）
+  // Claude Code Config（~/.claude/settings.json）
   const claudeCodeConfig = [
     '{',
     '  "env": {',
@@ -278,7 +278,7 @@ export const buildClientSamples = (baseUrl: string, apiKey: string | string[]): 
     '}',
   ].join('\n')
 
-  // Codex CLI 配置（~/.codex/config.toml + ~/.codex/auth.json）
+  // Codex CLI Config（~/.codex/config.toml + ~/.codex/auth.json）
   const codexConfig = [
     '# ~/.codex/config.toml',
     'model_provider = "custom"',
@@ -322,7 +322,7 @@ export const buildClientSamples = (baseUrl: string, apiKey: string | string[]): 
 export const formatGatewayAccountOptionLabel = (account: any): string => {
   const email = String(account?.email || '').trim()
   const userId = String(account?.userId || '').trim()
-  return email || userId || '未知账号'
+  return email || userId || 'Unknown account'
 }
 
 export const buildGatewayStatusSummary = ({ config, status, errorHistory, lastStatusSyncAt }: any) => {
@@ -340,51 +340,51 @@ export const buildGatewayStatusSummary = ({ config, status, errorHistory, lastSt
     logLevel: config?.logLevel || 'debug',
     sync: lastStatusSyncAt || '-',
     routing: `${mode} / ${strategy}`,
-    exposure: config?.localOnly ? '仅本机' : '允许远程',
-    errorCount: `${errorCount} 条 / ${errorHits} 次`}
+    exposure: config?.localOnly ? 'Local only' : 'Allow remote',
+    errorCount: `${errorCount} errors / ${errorHits} hits`}
 }
 
 export const buildGatewayRoutingSummary = ({ config, counts, selectedLabels = {} }: any) => {
   const mode = config?.accountMode || 'single'
-  const inventorySummary = `账号 ${counts?.accounts || 0} 个 / 分组 ${counts?.groups || 0} 个`
+  const inventorySummary = `${counts?.accounts || 0} accounts / ${counts?.groups || 0} groups`
 
   if (mode === 'single') {
     return {
-      modeLabel: '指定单账号',
-      modeDescription: '反代会固定使用一个账号，适合调试或绑定到单一租户场景。',
-      selectionLabel: '当前账号',
-      selectionValue: selectedLabels.single || '未选择账号',
+      modeLabel: 'Specify single account',
+      modeDescription: 'The gateway uses a single fixed account. Good for debugging or single-tenant scenarios.',
+      selectionLabel: 'Current account',
+      selectionValue: selectedLabels.single || 'No account selected',
       inventorySummary,
-      strategySummary: '固定账号，不参与轮换'}
+      strategySummary: 'Fixed account, not in rotation'}
   }
 
   if (mode === 'group') {
     return {
-      modeLabel: '按分组账号池',
-      modeDescription: '先锁定账号分组，再按策略和阈值从该分组中挑选可用账号。',
-      selectionLabel: '当前分组',
-      selectionValue: selectedLabels.group || '未选择分组',
+      modeLabel: 'Account pool by group',
+      modeDescription: 'Lock to an account group first, then pick available accounts from that group by strategy and threshold.',
+      selectionLabel: 'Current group',
+      selectionValue: selectedLabels.group || 'No group selected',
       inventorySummary,
-      strategySummary: `策略 ${config?.strategy || 'round_robin'} / 阈值 ${Number(config?.threshold) || 90}%`}
+      strategySummary: `Strategy: ${config?.strategy || 'round_robin'} / Threshold: ${Number(config?.threshold) || 90}%`}
   }
 
   if (mode === 'pool') {
     return {
-      modeLabel: '账号管理池',
-      modeDescription: '使用所有可用账号，按策略和阈值自动选择，不限制分组。',
-      selectionLabel: '账号范围',
-      selectionValue: '所有可用账号',
+      modeLabel: 'Account pool',
+      modeDescription: 'Use all available accounts, automatically selected by strategy and threshold without group restriction.',
+      selectionLabel: 'Account scope',
+      selectionValue: 'All available accounts',
       inventorySummary,
-      strategySummary: `策略 ${config?.strategy || 'round_robin'} / 阈值 ${Number(config?.threshold) || 90}%`}
+      strategySummary: `Strategy: ${config?.strategy || 'round_robin'} / Threshold: ${Number(config?.threshold) || 90}%`}
   }
 
   return {
-    modeLabel: '按分组账号池',
-    modeDescription: '先锁定账号分组，再按策略和阈值从该分组中挑选可用账号。',
-    selectionLabel: '当前分组',
-    selectionValue: selectedLabels.group || '未选择分组',
+    modeLabel: 'Account pool by group',
+    modeDescription: 'Lock to an account group first, then pick available accounts from that group by strategy and threshold.',
+    selectionLabel: 'Current group',
+    selectionValue: selectedLabels.group || 'No group selected',
     inventorySummary,
-    strategySummary: `策略 ${config?.strategy || 'round_robin'} / 阈值 ${Number(config?.threshold) || 90}%`}
+    strategySummary: `Strategy: ${config?.strategy || 'round_robin'} / Threshold: ${Number(config?.threshold) || 90}%`}
 }
 
 export const buildGatewayActionSummary = ({
@@ -399,42 +399,42 @@ export const buildGatewayActionSummary = ({
   if (hasFieldErrors) {
     return {
       tone: 'red',
-      title: '先修正配置错误',
-      description: '当前表单存在无效配置，保存、启动和重启都会被拦截，先修正标红字段。'}
+      title: 'Fix config errors first',
+      description: 'The current form contains invalid config. Save, Start and Restart are blocked. Fix the highlighted fields first.'}
   }
 
   if (running && unsavedChanges && runtimeChanges) {
     return {
       tone: 'yellow',
-      title: '配置已变更，重启后生效',
-      description: '反代仍按已启动时的配置运行。先保存，再执行重启反代，才能让新配置生效。'}
+      title: 'Config changed, restart to apply',
+      description: 'The gateway is still running with the config it was started with. Save first, then Restart Gateway to apply the new config.'}
   }
 
   if (running && unsavedChanges) {
     return {
       tone: 'blue',
-      title: '当前运行配置尚未保存',
-      description: '当前页面配置已经用于运行反代，但还没有写回配置文件；如需保留下次启动沿用，请保存配置。'}
+      title: 'Current running config is unsaved',
+      description: 'The current page config is already being used by the running gateway but has not been written back to the config file. Save Config to persist across restarts.'}
   }
 
   if (running) {
     return {
       tone: 'teal',
-      title: '反代运行中',
-      description: '当前配置与已保存状态一致；如需中断流量可直接停止反代。'}
+      title: 'Gateway running',
+      description: 'The current config matches the saved state. To stop traffic, use Stop Gateway directly.'}
   }
 
   if (unsavedChanges) {
     return {
       tone: 'blue',
-      title: '可按当前配置直接启动',
-      description: '启动反代会使用当前表单里的配置；如果希望下次应用启动也沿用这些设置，先点保存配置。'}
+      title: 'Can start directly with the current config',
+      description: 'Start Gateway uses the current form config. To persist these settings across restarts, click Save Config first.'}
   }
 
   return {
     tone: 'blue',
-    title: '反代当前未启动',
-    description: '可以直接启动现有配置，或先调整表单后再启动。'}
+    title: 'Gateway not running',
+    description: 'Start with the existing config directly, or adjust the form first.'}
 }
 
 export const buildGatewaySecuritySummary = ({ config }: any) => {
@@ -442,11 +442,11 @@ export const buildGatewaySecuritySummary = ({ config }: any) => {
   const clientApiKeys = parseClientApiKeys(config?.clientApiKeysText || config?.apiKey)
 
   return {
-    exposureLabel: config?.localOnly ? '仅本机访问' : '允许远程访问',
+    exposureLabel: config?.localOnly ? 'Local only' : 'Allow remote access',
     allowedIpsCount,
     apiKeyState: clientApiKeys.length
-      ? `已配置 ${clientApiKeys.length} 个客户端 Key`
-      : '未配置客户端 Key',
+      ? `${clientApiKeys.length} client keys configured`
+      : 'Client key not configured',
     logLevel: config?.logLevel || 'debug'}
 }
 
@@ -458,9 +458,9 @@ export const buildGatewayIntegrationSummary = ({ baseUrl, apiKey, clientApiKeysT
 
   return {
     endpointLabel: baseUrl,
-    authLabel: clientApiKeys.length > 1 ? `Bearer ${safeKey}（共 ${clientApiKeys.length} 个 Key）` : `Bearer ${safeKey}`,
-    logDirState: String(logDir || '').trim() ? '日志目录已定位' : '日志目录未获取',
-    errorDigest: `${errorCount} 条错误 / ${errorHits} 次命中`}
+    authLabel: clientApiKeys.length > 1 ? `Bearer ${safeKey} (${clientApiKeys.length} keys total)` : `Bearer ${safeKey}`,
+    logDirState: String(logDir || '').trim() ? 'Log directory located' : 'Log directory not obtained',
+    errorDigest: `${errorCount} errors / ${errorHits} hits`}
 }
 
 export const formatGatewayRequestDuration = (durationMs: number): string => {
@@ -597,10 +597,10 @@ export const buildGatewayMetricsSummary = (entries: any) => {
       outcomeCounts.other += 1
     }
 
-    const model = String(item?.model || '未记录模型').trim() || '未记录模型'
+    const model = String(item?.model || 'Model not recorded').trim() || 'Model not recorded'
     modelCounts[model] = (modelCounts[model] || 0) + 1
 
-    const upstream = String(item?.upstreamSource || '未解析上游来源').trim() || '未解析上游来源'
+    const upstream = String(item?.upstreamSource || 'Upstream source not resolved').trim() || 'Upstream source not resolved'
     upstreamCounts[upstream] = (upstreamCounts[upstream] || 0) + 1
 
     const status = String(item?.statusCode || 0)

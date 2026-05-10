@@ -8,7 +8,7 @@ import { getAccountStatusMeta, isUnavailableStatus } from '../../../../utils/acc
 /**
  * 账号切换逻辑 hook
  * @param {Function} onLocalTokenChange - 本地 token 变化回调
- * @returns {Object} 切换相关状态和方法
+ * @returns {Object} 切换相关Statusand方法
  */
 interface InstallationInfo {
   cli_installed?: boolean
@@ -32,7 +32,7 @@ export function useSwitchAccount(onLocalTokenChange) {
   const handleSwitchAccount = useCallback((account) => {
     if (isUnavailableStatus(account)) {
       const statusMeta = getAccountStatusMeta(account, t)
-      setSwitchDialog({ type: 'error', title: t('switch.failed'), message: `账号当前状态为${statusMeta.label}，请重新登录或恢复后再切换`, account: null })
+      setSwitchDialog({ type: 'error', title: t('switch.failed'), message: `Account status is ${statusMeta.label}. Re-login or restore before switching.`, account: null })
       return
     }
     if (!account.accessToken || !account.refreshToken) {
@@ -55,7 +55,7 @@ export function useSwitchAccount(onLocalTokenChange) {
     setSwitchingId(account.id)
 
     try {
-      // 检测 IDE 安装状态
+      // 检测 IDE 安装Status
       const ideInfo = await invoke<InstallationInfo>('check_ide_installation')
       const installed = ideInfo?.ide_installed ?? ideInfo?.ideInstalled ?? ideInfo?.installed
       if (!installed) {
@@ -68,7 +68,7 @@ export function useSwitchAccount(onLocalTokenChange) {
         return
       }
 
-      // 检查 Token 是否过期或即将过期（1 小时内）
+      // 检查 Token 是否Expired或即将Expired（1 小时内）
       let needsRefresh = false
       if (account.expiresAt) {
         try {
@@ -76,28 +76,28 @@ export function useSwitchAccount(onLocalTokenChange) {
           const now = new Date()
           const oneHourFromNow = new Date(now.getTime() + 60 * 60 * 1000)
           
-          // 如果已过期或 1 小时内过期，需要刷新
+          // 如果Expired或 1 小时内Expired，需要刷新
           if (expiryDate <= oneHourFromNow) {
             needsRefresh = true
-            console.log('[Switch] Token 即将过期，先刷新 Token:', account.email, 'expires:', account.expiresAt)
+            console.log('[Switch] Token is about to expire, refreshing first:', account.email, 'expires:', account.expiresAt)
           }
         } catch (e) {
-          console.warn('[Switch] 解析过期时间失败:', e)
+          console.warn('[Switch] Failed to parse expiration time:', e)
         }
       }
 
-      // 如果需要刷新，先刷新 Token（不刷新配额，节省时间）
+      // 如果需要刷新，先刷新 Token（不刷新Quota，节省时间）
       if (needsRefresh) {
         try {
           await invoke('refresh_account_token', { id: account.id })
-          console.log('[Switch] Token 刷新成功')
+          console.log('[Switch] Token refresh succeeded')
         } catch (e) {
-          console.error('[Switch] Token 刷新失败:', e)
-          // 刷新失败不阻断切换，让后续流程处理
+          console.error('[Switch] Token refresh failed:', e)
+          // Refresh failed不阻断切换，让后续流程处理
         }
       }
 
-      // 同步账号（获取最新配额，如果 Token 仍然失效会再次刷新）
+      // 同步账号（获取最新Quota，如果 Token 仍然Invalid会再次刷新）
       const syncResult = await invoke<SyncResult>('sync_account', { id: account.id })
       let refreshedAccount = syncResult.account
 
@@ -108,26 +108,26 @@ export function useSwitchAccount(onLocalTokenChange) {
       const params = buildSwitchParams(refreshedAccount)
       await invoke('switch_kiro_account', { params })
 
-      // 更新当前账号标识
+      // 更新Current account标识
       invoke('get_kiro_local_token').then(onLocalTokenChange).catch(() => onLocalTokenChange(null))
 
-      // 从 usageData 获取配额信息（API 原始响应）
+      // 从 usageData 获取Quota信息（API 原始响应）
       const usageData = refreshedAccount.usageData
       const breakdown = usageData?.usageBreakdownList?.[0]
       const now = Date.now()
 
-      // 主配额（永不过期）
+      // 主Quota（永不Expired）
       const mainUsed = breakdown?.currentUsage ?? 0
       const mainLimit = breakdown?.usageLimit ?? 0
 
-      // 试用配额（检查过期）
+      // TrialQuota（检查Expired）
       const trialInfo = breakdown?.freeTrialInfo
       const trialExpiry = trialInfo?.freeTrialExpiry ? trialInfo.freeTrialExpiry * 1000 : 0
       const trialValid = trialExpiry > now
       const trialUsed = trialValid ? (trialInfo?.currentUsage ?? 0) : 0
       const trialLimit = trialValid ? (trialInfo?.usageLimit ?? 0) : 0
 
-      // 奖励配额（检查每个奖励的过期时间）
+      // BonusQuota（检查每个Bonus的Expiration）
       const bonuses = breakdown?.bonuses ?? []
       let bonusUsed = 0, bonusLimit = 0
       bonuses.forEach(b => {
@@ -160,7 +160,7 @@ export function useSwitchAccount(onLocalTokenChange) {
     }
   }, [switchDialog, appSettings, onLocalTokenChange, t])
 
-  // 关闭弹窗
+  // Close弹窗
   const closeSwitchDialog = useCallback(() => setSwitchDialog(null), [])
 
   return {

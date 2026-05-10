@@ -50,7 +50,7 @@ function HooksPanel({ onCountChange, projectDir }: any) {
       setHooks(data)
       onCountChange?.(data?.length || 0)
     } catch (e) {
-      handleUiError('加载 Hooks 失败', e, { userMessage: t('hooks.loadFailed') || '加载 Hooks 失败' })
+      handleUiError('Failed to load Hooks', e, { userMessage: t('hooks.loadFailed') || 'Failed to load Hooks' })
     } finally {
       setLoading(false)
     }
@@ -87,7 +87,7 @@ function HooksPanel({ onCountChange, projectDir }: any) {
       setSelectedHook({ ...selectedHook, content: editContent })
       setHasChanges(false)
     } catch (e) {
-      handleUiError('保存 Hook 失败', e, { userMessage: t('hooks.saveFailed') || '保存失败' })
+      handleUiError('Failed to save Hook', e, { userMessage: t('hooks.saveFailed') || 'Save failed' })
     } finally {
       setSaving(false)
     }
@@ -110,7 +110,7 @@ function HooksPanel({ onCountChange, projectDir }: any) {
         setHasChanges(false)
       }
     } catch (e) {
-      handleUiError('删除 Hook 失败', e, { userMessage: t('hooks.deleteFailed') || '删除失败' })
+      handleUiError('Failed to delete Hook', e, { userMessage: t('hooks.deleteFailed') || 'Delete failed' })
     }
   }
 
@@ -147,7 +147,7 @@ function HooksPanel({ onCountChange, projectDir }: any) {
   },
   "then": {
     "type": "askAgent",
-    "prompt": "请在这里填写执行说明"
+    "prompt": "Write the execution instructions here"
   },
   "workspaceFolderName": "",
   "shortName": "${baseName}",
@@ -167,7 +167,7 @@ function HooksPanel({ onCountChange, projectDir }: any) {
       handleSelect(newHook)
       return true
     } catch (e) {
-      handleUiError('创建 Hook 失败', e, { userMessage: t('hooks.createFailed') || '创建失败' })
+      handleUiError('Failed to create Hook', e, { userMessage: t('hooks.createFailed') || 'Create failed' })
       return false
     }
   }

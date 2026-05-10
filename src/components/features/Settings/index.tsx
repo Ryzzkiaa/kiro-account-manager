@@ -66,15 +66,15 @@ function Settings() {
     const [telemetryEditStats, setTelemetryEditStats] = useState(false)
     const [telemetryFeedback, setTelemetryFeedback] = useState(false)
 
-    // 自动换号设置
+    // Auto换号设置
     const [autoSwitchEnabled, setAutoSwitchEnabled] = useState(false)
     const [autoSwitchThreshold, setAutoSwitchThreshold] = useState(1)
     const [autoSwitchInterval, setAutoSwitchInterval] = useState(5)
 
-    // Kiro IDE 状态
+    // Kiro IDE Status
     const [loading, setLoading] = useState(false)
 
-    // 系统机器码
+    // 系统Machine ID
     const [systemMachineInfo, setSystemMachineInfo] = useState<any>(null)
     const [machineGuidAction, setMachineGuidAction] = useState<string | null>(null) // 'reset'
 
@@ -137,7 +137,7 @@ function Settings() {
                 const browser = appSettings.browserPath || ''
                 setBrowserPath(browser)
                 setOriginalBrowserPath(browser)
-                // 自动换号设置
+                // Auto换号设置
                 setAutoSwitchEnabled(appSettings.autoSwitchEnabled ?? false)
                 setAutoSwitchThreshold(appSettings.autoSwitchThreshold ?? 1)
                 setAutoSwitchInterval(appSettings.autoSwitchInterval ?? 5)

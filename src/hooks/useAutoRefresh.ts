@@ -32,8 +32,8 @@ export function useAutoRefresh(appSettings: AppSettings | null, settingsLoading:
       const validAccounts = accounts.filter(acc => {
         const status = acc.status?.toLowerCase() || ''
         // Skip banned and capped statuses
-        return status !== 'banned' && status !== '封禁' && status !== '已封禁' && 
-               status !== 'capped' && status !== '封顶'
+        return status !== 'banned' && status !== 'Banned' && status !== 'Banned' && 
+               status !== 'capped' && status !== 'Capped'
       })
       if (!validAccounts.length) {
         return

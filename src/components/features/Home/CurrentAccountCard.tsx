@@ -17,7 +17,7 @@ interface CurrentAccountCardProps {
   t: any;
 }
 
-// 当前账号卡片
+// Current account卡片
 function CurrentAccountCard({ 
   localToken, 
   refreshing, 

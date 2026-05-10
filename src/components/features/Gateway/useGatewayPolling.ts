@@ -19,7 +19,7 @@ export function useGatewayPolling({
   statusInterval = 2000,
   logsInterval = 5000
 }: UseGatewayPollingOptions) {
-  // 状态轮询
+  // Status轮询
   useEffect(() => {
     let timer: NodeJS.Timeout | null = null
     let isActive = true

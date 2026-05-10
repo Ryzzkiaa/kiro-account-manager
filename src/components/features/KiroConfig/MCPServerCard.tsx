@@ -26,7 +26,7 @@ function MCPServerCard({ name, config, onToggle, onEdit, onDelete }: any) {
     <div className={`glass-card border border-border rounded-xl p-4 transition-all hover:shadow-lg`}>
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1 min-w-0">
-          {/* 状态指示器 */}
+          {/* Status指示器 */}
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
             isDisabled ? "bg-muted/30" : colors.badgeActive
           }`}>
@@ -50,7 +50,7 @@ function MCPServerCard({ name, config, onToggle, onEdit, onDelete }: any) {
               <code className="text-sm truncate">{commandStr}</code>
             </div>
             
-            {/* 标签 */}
+            {/* Tags */}
             <div className="flex items-center gap-2 mt-2">
               {autoApproveCount > 0 && (
                 <span className={`text-xs px-2 py-0.5 rounded info-badge`}>

@@ -127,7 +127,7 @@ function Login({ onLogin }: LoginProps) {
 
   const getLoginErrorMessage = (e: any) => {
     const rawMessage = typeof e === 'string' ? e : e?.message || t('login.failed')
-    if (rawMessage.includes('登录已取消') || rawMessage.toLowerCase().includes('cancel')) {
+    if (rawMessage.includes('Login cancelled') || rawMessage.toLowerCase().includes('cancel')) {
       return t('login.cancelled')
     }
     return rawMessage
@@ -136,7 +136,7 @@ function Login({ onLogin }: LoginProps) {
   const handleLogin = async (provider: string) => {
     if (loginPending) return
 
-    // Enterprise 需要用户输入 start_url
+    // Enterprise 需要User输入 start_url
     if (provider === 'Enterprise') {
       setError('')
       setShowEnterpriseModal(true)
@@ -380,7 +380,7 @@ function Login({ onLogin }: LoginProps) {
               <Button
                 onClick={handleEnterpriseLogin}
               >
-                继续
+                Continue
               </Button>
             </div>
           </div>

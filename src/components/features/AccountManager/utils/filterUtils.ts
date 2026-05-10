@@ -13,7 +13,7 @@ export function applyFilters(accounts, filters) {
   if (!hasFilters) return accounts
 
   const result = accounts.filter(account => {
-    // 订阅类型筛选 - 使用 subscriptionTitle 字段
+    // Subscription Type筛选 - 使用 subscriptionTitle 字段
     if (filters.subscriptions?.length > 0) {
       const subTitle = (account.usageData?.subscriptionInfo?.subscriptionTitle || '').toUpperCase()
       let subType = 'FREE'
@@ -29,7 +29,7 @@ export function applyFilters(accounts, filters) {
       if (!filters.subscriptions.includes(subType)) return false
     }
 
-    // 状态筛选
+    // Status筛选
     if (filters.statuses?.length > 0) {
       const normalizedStatus = normalizeAccountStatus(account)
       let status = 'normal'
@@ -54,13 +54,13 @@ export function applyFilters(accounts, filters) {
       if (!matchProvider) return false
     }
 
-    // 使用量范围筛选 - 字符串格式 '0-10', '10-30' 等
+    // Usage范围筛选 - 字符串格式 '0-10', '10-30' 等
     if (filters.usageRange && typeof filters.usageRange === 'string') {
       const [minStr, maxStr] = filters.usageRange.split('-')
       const min = parseInt(minStr, 10)
       const max = maxStr === '+' ? Infinity : parseInt(maxStr, 10)
       
-      // 计算总使用量（已用绝对值）
+      // 计算总Usage（已用绝对值）
       const breakdown = account.usageData?.usageBreakdownList?.[0]
       if (!breakdown) return false
       

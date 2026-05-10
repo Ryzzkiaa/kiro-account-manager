@@ -1,10 +1,10 @@
 import { Account, AccountUsageData } from '../types/account';
 
-const ACTIVE_STATUSES = new Set(['active', '正常', '有效'])
-const CAPPED_STATUSES = new Set(['capped', '封顶'])
-const BANNED_STATUSES = new Set(['banned', '封禁', '已封禁'])
-const INVALID_STATUSES = new Set(['invalid', '失效', '已失效', 'Token已失效', 'token已失效'])
-const EXPIRED_STATUSES = new Set(['expired', '过期', '已过期'])
+const ACTIVE_STATUSES = new Set(['active', 'Active', 'Valid', '正常', '有效'])
+const CAPPED_STATUSES = new Set(['capped', 'Capped', '封顶'])
+const BANNED_STATUSES = new Set(['banned', 'Banned', '封禁', '已封禁'])
+const INVALID_STATUSES = new Set(['invalid', 'Invalid', '失效', '已失效', 'Token invalid', 'Token已失效', 'tokenInvalid', 'token已失效'])
+const EXPIRED_STATUSES = new Set(['expired', 'Expired', '过期', '已过期'])
 
 function resolveStatusInput(statusOrAccount: string | Account | any, usageData?: AccountUsageData) {
   if (statusOrAccount && typeof statusOrAccount === 'object' && !Array.isArray(statusOrAccount)) {

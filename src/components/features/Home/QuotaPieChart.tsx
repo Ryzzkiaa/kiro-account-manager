@@ -1,4 +1,4 @@
-// 配额分布饼图组件
+// Quota分布饼图组件
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PieChart } from 'lucide-react'
 import { useMemo } from 'react'
@@ -18,7 +18,7 @@ export default function QuotaPieChart({ accounts }) {
   const accent = useMemo(() => getThemeAccent(theme), [theme])
   
 
-  // 计算总配额（使用统一的 getQuota 函数）
+  // 计算总Quota（使用统一的 getQuota 函数）
   const totalQuota = useMemo(() => 
     accounts.reduce((sum, a) => sum + getQuotaFromUtils(a), 0), 
     [accounts]
@@ -28,7 +28,7 @@ export default function QuotaPieChart({ accounts }) {
   const pieSlices = useMemo(() => {
     if (accounts.length === 0 || totalQuota === 0) return []
     
-    // 按配额排序，取前8个
+    // 按Quota排序，取前8个
     const sorted = [...accounts]
       .map(a => ({ email: a.email, quota: getQuotaFromUtils(a) }))
       .sort((a, b) => b.quota - a.quota)

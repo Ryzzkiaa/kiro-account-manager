@@ -48,7 +48,7 @@ function Home({ onNavigate }: HomeProps) {
 
   const handleRefresh = useCallback(() => refresh(), [refresh])
 
-  // 加载 MCP 工具数量
+  // 加载 MCP tools数量
   useEffect(() => {
     const loadMcpToolCount = async () => {
       try {
@@ -61,7 +61,7 @@ function Home({ onNavigate }: HomeProps) {
     loadMcpToolCount()
   }, [])
 
-  // 刷新当前账号的 token 和 usage（使用 useCallback 缓存）
+  // 刷新Current account的 token and usage（使用 useCallback 缓存）
   const handleRefreshCurrentAccount = useCallback(async () => {
     if (!currentAccount || refreshingAccount) return
     setRefreshingAccount(true)
@@ -85,7 +85,7 @@ function Home({ onNavigate }: HomeProps) {
       iconBg: "bg-cyan-500/10 text-cyan-500", 
       iconColor: accent.text,
       value: mcpToolCount, 
-      label: 'MCP 工具', 
+      label: 'MCP tools', 
       delay: 'delay-500',
       onClick: () => onNavigate?.('kiroConfig'),
       warning: mcpToolCount > 50
@@ -122,7 +122,7 @@ function Home({ onNavigate }: HomeProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-6 mb-6">
-          {/* 当前账号 */}
+          {/* Current account */}
           <CurrentAccountCard 
             localToken={localToken}
             refreshing={refreshing}
@@ -131,7 +131,7 @@ function Home({ onNavigate }: HomeProps) {
             t={t}
           />
 
-          {/* 配额总览 */}
+          {/* Quota总览 */}
           <QuotaOverviewCard 
             stats={stats}
             colors={colors}
@@ -139,7 +139,7 @@ function Home({ onNavigate }: HomeProps) {
           />
         </div>
 
-        {/* 当前账号配额详情 */}
+        {/* Current accountQuota详情 */}
         {localToken && currentAccount && (
           <AccountQuotaDetail 
             currentAccount={currentAccount}
@@ -162,7 +162,7 @@ function Home({ onNavigate }: HomeProps) {
           />
         )}
 
-        {/* 配额分布饼图 + 使用量趋势图 */}
+        {/* Quota分布饼图 + Usage趋势图 */}
         {tokens.length > 0 && (
           <div className="grid grid-cols-2 gap-6 mt-6">
             <QuotaPieChart accounts={tokens} />

@@ -67,12 +67,12 @@ function validateAccount(item: any, index: number) {
   const errors = []
   const refreshToken = item.refreshToken
   if (!refreshToken) {
-    errors.push(`第 ${index + 1} 条: 缺少 refreshToken`)
+    errors.push(`Entry ${index + 1}: missing refreshToken`)
     return { valid: false, errors, type: null }
   }
 
   if (!refreshToken.startsWith('aor')) {
-    errors.push(`第 ${index + 1} 条: refreshToken 格式无效（应以 aor 开头）`)
+    errors.push(`Entry ${index + 1}: invalid refreshToken format (must start with aor)`)
     return { valid: false, errors, type: null }
   }
 
@@ -84,7 +84,7 @@ function validateAccount(item: any, index: number) {
   if (!provider) {
     if (isSocial) {
       // Social 账号必须明确指定 provider
-      errors.push(`第 ${index + 1} 条: Social 账号必须指定 provider (Google/Github)`)
+      errors.push(`Entry ${index + 1}: Social accounts must specify a provider (Google/Github)`)
       return { valid: false, errors, type: null }
     } else {
       // IdC 账号：通过 startUrl 判断是 Enterprise 还是 BuilderId
@@ -95,28 +95,28 @@ function validateAccount(item: any, index: number) {
   const normalizedProvider = normalizeProviderId(provider)
   const validProviders = ['Google', 'Github', 'BuilderId', 'Enterprise']
   if (!validProviders.includes(normalizedProvider)) {
-    errors.push(`第 ${index + 1} 条: provider 必须是 ${validProviders.join('/')}`)
+    errors.push(`Entry ${index + 1}: provider must be one of ${validProviders.join('/')}`)
     return { valid: false, errors, type: null }
   }
 
   if (isSocial && !(normalizedProvider === 'Google' || isGitHubProvider(normalizedProvider))) {
-    errors.push(`第 ${index + 1} 条: Social 账号的 provider 应为 Google/Github`)
+    errors.push(`Entry ${index + 1}: Social account provider must be Google/Github`)
     return { valid: false, errors, type: null }
   }
 
   if (isIdC && !['BuilderId', 'Enterprise'].includes(normalizedProvider)) {
-    errors.push(`第 ${index + 1} 条: IdC 账号的 provider 应为 BuilderId/Enterprise`)
+    errors.push(`Entry ${index + 1}: IdC account provider must be BuilderId/Enterprise`)
     return { valid: false, errors, type: null }
   }
 
-  // Enterprise 账号必须提供 region 和 startUrl
+  // Enterprise 账号必须提供 region and startUrl
   if (normalizedProvider === 'Enterprise') {
     if (!item.region || !item.region.trim()) {
-      errors.push(`第 ${index + 1} 条: Enterprise 账号必须提供 region 字段`)
+      errors.push(`Entry ${index + 1}: Enterprise accounts must provide a region field`)
       return { valid: false, errors, type: null }
     }
     if (!item.startUrl || !item.startUrl.trim()) {
-      errors.push(`第 ${index + 1} 条: Enterprise 账号必须提供 startUrl 字段`)
+      errors.push(`Entry ${index + 1}: Enterprise accounts must provide a startUrl field`)
       return { valid: false, errors, type: null }
     }
   }
@@ -139,7 +139,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
   const [importProgress, setImportProgress] = useState({ current: 0, total: 0 })
   const [importResult, setImportResult] = useState<any>(null)
 
-  // 从 Kiro 导入相关状态
+  // 从 Kiro 导入相关Status
   const [kiroAccounts, setKiroAccounts] = useState<any[]>([])
   const [kiroLoading, setKiroLoading] = useState(false)
   const [kiroError, setKiroError] = useState<string | null>(null)
@@ -147,8 +147,8 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
   const [kiroProgress, setKiroProgress] = useState({ current: 0, total: 0 })
   const [kiroResult, setKiroResult] = useState<any>(null)
 
-  // 从 kiro-cli 导入相关状态
-  // 在线登入相关状态
+  // 从 kiro-cli 导入相关Status
+  // 在线登入相关Status
   const [onlineLoginPending, setOnlineLoginPending] = useState(false)
   const [onlineLoginError, setOnlineLoginError] = useState('')
   const [showWaitingModal, setShowWaitingModal] = useState(false)
@@ -158,7 +158,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
   const [enterpriseStartUrl, setEnterpriseStartUrl] = useState('')
   const [enterpriseRegion, setEnterpriseRegion] = useState('us-east-1')
 
-  // 从 kiro-cli 导入相关状态
+  // 从 kiro-cli 导入相关Status
   const [kiroCliDbPath, setKiroCliDbPath] = useState('')
   const [kiroCliDetected, setKiroCliDetected] = useState(false)
   const [kiroCliDetecting, setKiroCliDetecting] = useState(false)
@@ -198,7 +198,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
     }
   }, [])
 
-  // 自动检测 kiro-cli 数据库路径
+  // Auto检测 kiro-cli 数据库路径
   useEffect(() => {
     if (activeTab === 'kiro-cli' && !kiroCliDbPath) {
       detectKiroCliPath()
@@ -216,14 +216,14 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
         setKiroCliDetected(false)
       }
     } catch (e) {
-      console.error('获取默认路径失败:', e)
+      console.error('Failed to get default path:', e)
       setKiroCliDetected(false)
     } finally {
       setKiroCliDetecting(false)
     }
   }
 
-  // 自动检测 Kiro 账号
+  // Auto检测 Kiro 账号
   useEffect(() => {
     if (activeTab === 'kiro') {
       detectKiroAccounts()
@@ -270,7 +270,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
 
       setParseResult({ valid, invalid, errors })
     } catch (e: any) {
-      setParseResult({ valid: [], invalid: [], errors: [`JSON 解析失败: ${e.message}`] })
+      setParseResult({ valid: [], invalid: [], errors: [`JSON parse failed: ${e.message}`] })
     }
   }
 
@@ -348,7 +348,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
       } catch (e) {
         const errorMsg = String(e)
         if (errorMsg.includes('BANNED')) {
-          return { success: false, index: item._index + 1, error: '账号已封禁', banned: true }
+          return { success: false, index: item._index + 1, error: 'Account banned', banned: true }
         }
         return { success: false, index: item._index + 1, error: errorMsg.slice(0, 50) }
       }
@@ -423,7 +423,7 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
       } catch (e) {
         const errorMsg = String(e)
         if (errorMsg.includes('BANNED')) {
-          return { success: false, error: '账号已封禁', banned: true }
+          return { success: false, error: 'Account banned', banned: true }
         }
         return { success: false, error: errorMsg.slice(0, 80) }
       }
@@ -470,16 +470,16 @@ function ImportAccountModal({ onClose, onSuccess, onNavigate }: ImportAccountMod
         setKiroCliResult({
           success: true,
           isNew: result.is_new,
-          email: result.account?.email || result.account?.userId || '未知账号'
+          email: result.account?.email || result.account?.userId || 'Unknown account'
         })
 
         onSuccess?.({
-          added: result.is_new ? [{ email: result.account?.email || result.account?.userId || '未知账号', account: result.account }] : [],
-          updated: result.is_new ? [] : [{ email: result.account?.email || result.account?.userId || '未知账号', account: result.account }]})
+          added: result.is_new ? [{ email: result.account?.email || result.account?.userId || 'Unknown account', account: result.account }] : [],
+          updated: result.is_new ? [] : [{ email: result.account?.email || result.account?.userId || 'Unknown account', account: result.account }]})
       } else {
         setKiroCliResult({
           success: false,
-          error: result.error || '导入失败'
+          error: result.error || 'Import failed'
         })
       }
     } catch (e) {
@@ -538,7 +538,7 @@ return (
           </div>
           <div>
             <DialogTitle>{t('import.title')}</DialogTitle>
-            <DialogDescription>{t('import.subtitle') || '批量导入账号数据'}</DialogDescription>
+            <DialogDescription>{t('import.subtitle') || 'Bulk import account data'}</DialogDescription>
           </div>
         </div>
       </DialogHeader>
@@ -554,9 +554,9 @@ return (
                 <div className={`text-sm font-medium text-foreground`}>
                   {kiroCliResult.success
                     ? (kiroCliResult.isNew
-                      ? `✅ 新增账号: ${kiroCliResult.email}`
-                      : `📝 更新账号: ${kiroCliResult.email}`)
-                    : '❌ 导入失败'}
+                      ? `✅ Added account: ${kiroCliResult.email}`
+                      : `📝 Updated account: ${kiroCliResult.email}`)
+                    : '❌ Import failed'}
                 </div>
                 {kiroCliResult.error && (
                   <div className={`text-xs mt-1 text-muted-foreground`}>{kiroCliResult.error}</div>
@@ -573,10 +573,10 @@ return (
                 </div>
                 <div>
                   <div className={`font-medium text-foreground`}>
-                    {importing ? t('import.importing') : kiroImporting ? '正在从 Kiro 导入...' : '正在从 kiro-cli 导入...'}
+                    {importing ? t('import.importing') : kiroImporting ? 'Importing from Kiro...' : 'Importing from kiro-cli...'}
                   </div>
                   <div className={`text-sm text-muted-foreground`}>
-                    {kiroCliImporting ? '请稍候...' : `${(importing ? importProgress : kiroProgress).current}/${(importing ? importProgress : kiroProgress).total}`}
+                    {kiroCliImporting ? 'Please wait...' : `${(importing ? importProgress : kiroProgress).current}/${(importing ? importProgress : kiroProgress).total}`}
                   </div>
                 </div>
               </div>
@@ -646,7 +646,7 @@ return (
                         setJsonText(formatted)
                         parseJson(formatted)
                       } catch {
-                        // 如果解析失败，尝试格式化为数组
+                        // 如果解析失败，尝试Format为数组
                         try {
                           const text = jsonText.trim()
                           if (text && !text.startsWith('[')) {
@@ -658,16 +658,16 @@ return (
                       }
                     }}
                   >
-                    格式化
+                    Format
                   </LegacyButton>
                   <LegacyButton color="blue" size="sm" onClick={() => { const text = JSON.stringify([{ refreshToken: "", provider: "Google" }], null, 2); setJsonText(text); parseJson(text) }}>
-                    Social 模板
+                    Social Template
                   </LegacyButton>
                   <LegacyButton color="violet" size="sm" onClick={() => { const text = JSON.stringify([{ refreshToken: "", clientId: "", clientSecret: "", provider: "BuilderId" }], null, 2); setJsonText(text); parseJson(text) }}>
-                    BuilderId 模板
+                    BuilderId Template
                   </LegacyButton>
                   <LegacyButton color="grape" size="sm" onClick={() => { const text = JSON.stringify([{ refreshToken: "", clientId: "", clientSecret: "", provider: "Enterprise" }], null, 2); setJsonText(text); parseJson(text) }}>
-                    Enterprise 模板
+                    Enterprise Template
                   </LegacyButton>
                 </Group>
 
@@ -709,9 +709,9 @@ return (
             <TabsContent value="kiro" className="px-6 pb-4 pt-4 outline-none">
               <Stack gap="lg">
                 <Alert variant="info">
-                  <div className={`text-sm font-medium text-foreground`}>从 Kiro IDE 导入账号</div>
+                  <div className={`text-sm font-medium text-foreground`}>Import account from Kiro IDE</div>
                   <div className={`text-xs mt-1 text-muted-foreground`}>
-                    自动读取 Kiro IDE 缓存的账号信息（~/.aws/sso/cache/kiro-auth-token.json）
+                    Auto-read cached account info from Kiro IDE (~/.aws/sso/cache/kiro-auth-token.json)
                   </div>
                 </Alert>
 
@@ -719,13 +719,13 @@ return (
                   <div className={`p-5 rounded-xl bg-muted/30 border border-border`}>
                     <div className="flex items-center gap-3">
                       <Loader2 size={20} className={`animate-spin ${accent.text}`} />
-                      <div className={`text-sm text-foreground`}>正在检测 Kiro IDE 账号...</div>
+                      <div className={`text-sm text-foreground`}>Detecting Kiro IDE account...</div>
                     </div>
                   </div>
                 ) : kiroError ? (
                   <Alert variant="destructive">
                     <AlertCircle size={16} />
-                    <div className={`text-sm font-medium text-foreground`}>检测失败</div>
+                    <div className={`text-sm font-medium text-foreground`}>Detection failed</div>
                     <div className={`text-xs mt-1 text-muted-foreground`}>{kiroError}</div>
                     <LegacyButton
                       color="red"
@@ -734,7 +734,7 @@ return (
                       leftSection={<RefreshCw size={14} />}
                       onClick={detectKiroAccounts}
                     >
-                      重新检测
+                      Re-detect
                     </LegacyButton>
                   </Alert>
                 ) : kiroAccounts.length > 0 ? (
@@ -769,9 +769,9 @@ return (
                 ) : (
                   <Alert variant="default">
                     <AlertCircle size={16} />
-                    <div className={`text-sm text-foreground`}>未检测到 Kiro IDE 账号</div>
+                    <div className={`text-sm text-foreground`}>No Kiro IDE account detected</div>
                     <div className={`text-xs mt-1 text-muted-foreground`}>
-                      请先在 Kiro IDE 中登录账号
+                      Please sign in to an account in Kiro IDE first
                     </div>
                   </Alert>
                 )}
@@ -854,7 +854,7 @@ return (
                               {...props}
                               className="px-4"
                             >
-                              浏览
+                              Browse
                             </LegacyButton>
                           )}
                         </FileButton>

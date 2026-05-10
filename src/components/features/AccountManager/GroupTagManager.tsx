@@ -13,7 +13,7 @@ const PRESET_COLORS = [
   '#ef4444', '#ec4899', '#06b6d4', '#84cc16'
 ]
 
-// 标签选择器（用于账号编辑）
+// Tags选择器（用于账号编辑）
 export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
   const { t, theme } = useApp()
   const accent = useMemo(() => getThemeAccent(theme), [theme])
@@ -33,7 +33,7 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
     }
   }, [allTags])
 
-  // 点击外部关闭下拉
+  // 点击外部Close下拉
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -47,12 +47,12 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
   const actualTags = allTags || tags
   const unselectedTags = actualTags.filter(t => !selectedTagIds.includes(t.id))
 
-  // 过滤：有输入时过滤，没输入时显示全部未选中的
+  // 过滤：有输入时过滤，没输入时显示All未选中的
   const filteredTags = newTagName.trim()
     ? unselectedTags.filter(t => t.name.toLowerCase().includes(newTagName.toLowerCase()))
     : unselectedTags
 
-  // 添加新标签
+  // 添加新Tags
   const handleAddTag = async () => {
     const trimmed = newTagName.trim().slice(0, 20)
     if (!trimmed) return
@@ -69,7 +69,7 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
         setTags([...actualTags, newTag])
         onChange([...selectedTagIds, newTag.id])
       } catch (e) {
-        console.error('创建标签失败:', e)
+        console.error('Failed to create tag:', e)
       }
     }
     setNewTagName('')
@@ -87,7 +87,7 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
         <Tag size={14} />
         {t('tags.title')}
       </label>
-      {/* 已选标签 */}
+      {/* 已选Tags */}
       <div className="flex flex-wrap gap-1.5 mb-2 min-h-[28px]">
         {selectedTagIds.map(tagId => {
           const tag = getTagById(tagId)
@@ -109,7 +109,7 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
           <span className={`text-xs text-muted-foreground`}>{t('tags.noTags')}</span>
         )}
       </div>
-      {/* 搜索/添加标签 - 合并输入框 */}
+      {/* 搜索/Add tag - 合并输入框 */}
       <div className="flex gap-2">
         <div className="flex-1 relative">
           <input
@@ -118,7 +118,7 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
             onChange={(e) => setNewTagName(e.target.value)}
             onFocus={() => setShowDropdown(true)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-            placeholder={t('tags.searchOrCreate') || '搜索或输入新标签...'}
+            placeholder={t('tags.searchOrCreate') || 'Search or enter a new tag...'}
             className={`w-full px-3 py-1.5 text-sm border rounded-lg bg-background border-input text-foreground ${colors.inputFocus} focus:ring-2`}
           />
           {/* 搜索建议下拉 - 聚焦就显示 */}
@@ -153,12 +153,12 @@ export function TagSelector({ selectedTagIds, onChange, allTags = null }) {
           <Plus size={14} />
         </button>
       </div>
-      <p className={`text-xs text-muted-foreground mt-1.5`}>{t('tags.hint') || '输入搜索已有标签，或直接输入创建新标签'}</p>
+      <p className={`text-xs text-muted-foreground mt-1.5`}>{t('tags.hint') || 'Search existing tags or enter a new tag to create'}</p>
     </div>
   )
 }
 
-// 标签管理弹窗（全局标签和分组管理）
+// Tags管理弹窗（全局TagsandGroup管理）
 function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
   const { t, theme } = useApp()
   const accent = useMemo(() => getThemeAccent(theme), [theme])
@@ -191,7 +191,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
       setTags(tagsData)
       setGroups(groupsData)
     } catch (e) {
-      console.error('加载数据失败:', e)
+      console.error('Failed to load data:', e)
     } finally {
       setLoading(false)
     }
@@ -206,7 +206,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
     const trimmed = newName.trim().slice(0, 20)
     if (!trimmed) return
     if (items.some(item => item.name === trimmed)) {
-      await showError(t('common.error'), isTagMode ? (t('tags.duplicateName') || '标签名已存在') : (t('groups.duplicateName') || '分组名已存在'))
+      await showError(t('common.error'), isTagMode ? (t('tags.duplicateName') || 'Tag name already exists') : (t('groups.duplicateName') || 'Group name already exists'))
       return
     }
     try {
@@ -223,10 +223,10 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
   // 删除
   const handleDelete = async (id) => {
     const item = items.find(i => i.id === id)
-    const title = isTagMode ? (t('tags.deleteTag') || '删除标签') : (t('groups.deleteGroup') || '删除分组')
+    const title = isTagMode ? (t('tags.deleteTag') || 'Delete tag') : (t('groups.deleteGroup') || 'Delete group')
     const msg = isTagMode
-      ? `${t('tags.confirmDelete') || '确定删除标签'} "${item?.name}"?`
-      : `${t('groups.confirmDelete') || '确定删除分组'} "${item?.name}"?`
+      ? `${t('tags.confirmDelete') || 'Delete tag'} "${item?.name}"?`
+      : `${t('groups.confirmDelete') || 'Delete group'} "${item?.name}"?`
     const confirmed = await showConfirm(title, msg)
     if (!confirmed) return
     try {
@@ -249,7 +249,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
     const trimmed = editForm.name.trim().slice(0, 20)
     if (!trimmed) return
     if (items.some(i => i.id !== editingId && i.name === trimmed)) {
-      await showError(t('common.error'), isTagMode ? (t('tags.duplicateName') || '标签名已存在') : (t('groups.duplicateName') || '分组名已存在'))
+      await showError(t('common.error'), isTagMode ? (t('tags.duplicateName') || 'Tag name already exists') : (t('groups.duplicateName') || 'Group name already exists'))
       return
     }
     try {
@@ -262,7 +262,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
     }
   }
 
-  // 切换 Tab 时重置编辑状态
+  // 切换 Tab 时重置编辑Status
   const handleTabChange = (tab) => {
     setActiveTab(tab)
     setEditingId(null)
@@ -279,7 +279,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
         {/* 头部 + Tab */}
         <div className={`px-5 py-4 border-b border-border`}>
           <div className="flex items-center justify-between mb-3">
-            <h3 className={`font-medium text-foreground`}>{t('tags.manage') || '管理标签和分组'}</h3>
+            <h3 className={`font-medium text-foreground`}>{t('tags.manage') || 'Manage tags and groups'}</h3>
             <button onClick={onClose} className={`p-1.5 hover:opacity-80 rounded-lg`}>
               <X size={18} className={"text-muted-foreground"} />
             </button>
@@ -294,7 +294,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
                 }`}
             >
               <Tag size={16} />
-              {t('tags.title') || '标签'}
+              {t('tags.title') || 'Tags'}
             </button>
             <button
               onClick={() => handleTabChange('groups')}
@@ -304,7 +304,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
                 }`}
             >
               <Folder size={16} />
-              {t('groups.title') || '分组'}
+              {t('groups.title') || 'Group'}
             </button>
           </div>
         </div>
@@ -317,7 +317,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-              placeholder={isTagMode ? (t('tags.newTagPlaceholder') || '输入新标签...') : (t('groups.newGroupPlaceholder') || '输入新分组...')}
+              placeholder={isTagMode ? (t('tags.newTagPlaceholder') || 'Enter a new tag...') : (t('groups.newGroupPlaceholder') || 'Enter a new group...')}
               className={`flex-1 px-3 py-2 text-sm border rounded-lg bg-background border-input text-foreground ${colors.inputFocus} focus:ring-2`}
             />
             <input
@@ -354,7 +354,7 @@ function GroupTagManager({ onClose, onSuccess, defaultTab = 'tags' }) {
             <div className={`text-center py-8 text-muted-foreground`}>{t('common.loading')}</div>
           ) : items.length === 0 ? (
             <div className={`text-center py-8 text-muted-foreground`}>
-              {isTagMode ? (t('tags.noTags') || '暂无标签') : (t('groups.noGroups') || '暂无分组')}
+              {isTagMode ? (t('tags.noTags') || 'No tags') : (t('groups.noGroups') || 'No groups yet')}
             </div>
           ) : (
             <div className="space-y-2">

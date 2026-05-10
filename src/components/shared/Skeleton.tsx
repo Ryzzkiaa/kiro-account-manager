@@ -18,12 +18,12 @@ export function AccountCardSkeleton() {
         <SkeletonBox className="w-4 h-4 rounded" />
       </div>
 
-      {/* 状态标签占位 */}
+      {/* StatusTags占位 */}
       <div className="absolute top-3 right-3">
         <SkeletonBox className="w-12 h-5 rounded" />
       </div>
 
-      {/* 头像和邮箱 */}
+      {/* 头像andEmail */}
       <div className="flex items-start gap-3 mb-3">
         <SkeletonBox className="w-10 h-10 rounded-xl flex-shrink-0" />
         <div className="flex-1 min-w-0">
@@ -32,13 +32,13 @@ export function AccountCardSkeleton() {
         </div>
       </div>
 
-      {/* 订阅类型 */}
+      {/* Subscription Type */}
       <div className="flex items-center gap-2 mb-3">
         <SkeletonBox className="h-6 w-16 rounded-lg" />
         <SkeletonBox className="h-6 w-14 rounded-lg" />
       </div>
 
-      {/* 配额进度 */}
+      {/* Quota进度 */}
       <div className={`p-3 rounded-xl mb-3 bg-muted/30`}>
         <div className="flex items-center justify-between mb-2">
           <SkeletonBox className="h-3 w-12" />
@@ -71,32 +71,32 @@ export function AccountTableRowSkeleton() {
     <div className={`flex items-center gap-3 px-4 py-2.5 border-b border-border`}>
       {/* 选择框 */}
       <SkeletonBox className="w-4 h-4 rounded shrink-0" />
-      {/* 邮箱 */}
+      {/* Email */}
       <div className="w-44 shrink-0">
         <SkeletonBox className="h-4 w-32 mb-1" />
         <SkeletonBox className="h-3 w-20" />
       </div>
-      {/* 标签 */}
+      {/* Tags */}
       <div className="w-28 shrink-0 flex gap-1">
         <SkeletonBox className="h-5 w-12 rounded" />
         <SkeletonBox className="h-5 w-10 rounded" />
       </div>
       {/* 提供商 */}
       <SkeletonBox className="w-20 h-6 rounded shrink-0" />
-      {/* 订阅类型 */}
+      {/* Subscription Type */}
       <SkeletonBox className="w-20 h-6 rounded shrink-0" />
-      {/* 配额 */}
+      {/* Quota */}
       <div className="w-20 shrink-0">
         <SkeletonBox className="h-3 w-12 mb-1" />
         <SkeletonBox className="h-1 w-full rounded-full" />
       </div>
-      {/* 状态 */}
+      {/* Status */}
       <SkeletonBox className="w-14 h-6 rounded shrink-0" />
-      {/* 机器码 */}
+      {/* Machine ID */}
       <SkeletonBox className="w-20 h-4 shrink-0" />
-      {/* 过期时间 */}
+      {/* Expiration */}
       <SkeletonBox className="w-24 h-4 shrink-0" />
-      {/* 试用到期 */}
+      {/* TrialExpires */}
       <SkeletonBox className="w-20 h-4 shrink-0" />
       {/* 操作按钮 */}
       <div className="flex items-center gap-1 w-32 justify-center ml-auto">

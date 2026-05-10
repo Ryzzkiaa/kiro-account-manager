@@ -8,7 +8,7 @@ import { handleUiError } from '../../../utils/errorLogger'
 import { getThemeAccent, getSolidAccentButton, getGradientAccentButton, getThemeSurfaceStyles } from './themeAccent'
 import React from 'react'
 
-// 格式化文件大小
+// Format文件大小
 const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
 
 function PowersPanel({ onCountChange }: any) {
@@ -50,7 +50,7 @@ function PowersPanel({ onCountChange }: any) {
       setRegistries(regs)
       onCountChange?.(data?.length || 0)
     } catch (e) {
-      handleUiError('加载 Powers 失败', e, { userMessage: t('powers.loadFailed') || '加载 Powers 失败' })
+      handleUiError('Failed to load Powers', e, { userMessage: t('powers.loadFailed') || 'Failed to load Powers' })
     } finally {
       setLoading(false)
     }
@@ -62,7 +62,7 @@ function PowersPanel({ onCountChange }: any) {
       const data = await invoke<any[]>('get_recommended_powers')
       setRecommended(data)
     } catch (e) {
-      handleUiError('加载推荐 Powers 失败', e, { userMessage: t('powers.loadRecommendedFailed') || '加载推荐 Powers 失败' })
+      handleUiError('Failed to load recommended Powers', e, { userMessage: t('powers.loadRecommendedFailed') || 'Failed to load recommended Powers' })
     } finally {
       setRecLoading(false)
     }
@@ -79,10 +79,10 @@ function PowersPanel({ onCountChange }: any) {
       setPowers(newPowers)
       onCountChange?.(newPowers.length)
       if (selectedPower?.name === power.name) setSelectedPower(null)
-      // 更新推荐列表中的安装状态
+      // 更新推荐列表中的安装Status
       setRecommended(prev => prev.map(r => r.name === power.name ? { ...r, installed: false } : r))
     } catch (e) {
-      handleUiError('卸载 Power 失败', e, { userMessage: t('powers.uninstallFailed') || '卸载失败' })
+      handleUiError('Failed to uninstall Power', e, { userMessage: t('powers.uninstallFailed') || 'Uninstall failed' })
     }
   }
 
@@ -100,7 +100,7 @@ function PowersPanel({ onCountChange }: any) {
         pathInRepo: rec.pathInRepo || '',
         branch: rec.repositoryBranch || 'main'
       })
-      // 更新推荐列表状态
+      // 更新推荐列表Status
       setRecommended(prev => prev.map(r => r.name === rec.name ? { ...r, installed: true } : r))
       if (selectedRec?.name === rec.name) setSelectedRec({ ...selectedRec, installed: true })
       // 重新加载已安装列表
@@ -109,7 +109,7 @@ function PowersPanel({ onCountChange }: any) {
       onCountChange?.(data?.length || 0)
       showSuccess(t('powers.installSuccess'), rec.displayName || rec.name)
     } catch (e) {
-      handleUiError('安装 Power 失败', e, { userMessage: t('powers.installFailed') || '安装失败' })
+      handleUiError('Failed to install Power', e, { userMessage: t('powers.installFailed') || 'Install failed' })
     } finally {
       setInstalling(null)
     }
@@ -464,7 +464,7 @@ function PowersPanel({ onCountChange }: any) {
   )
 }
 
-// 可折叠区段
+// 可Collapse区段
 function CollapsibleSection({ title, icon, expanded, onToggle, colors, children }: any) {
   return (
     <div className={`border-b border-border`}>

@@ -37,7 +37,7 @@ const buildContent = (inclusion: string, filePattern: string, body: string, name
   return fm + '\n---\n' + body
 }
 
-// 格式化文件大小
+// Format文件大小
 const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
 
 // scope 徽章
@@ -45,13 +45,13 @@ const ScopeBadge = ({ scope, accent }: any) => {
   if (scope === 'project') {
     return (
       <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-500 border border-amber-500/30">
-        <FolderOpen size={10} />项目
+        <FolderOpen size={10} />Project
       </span>
     )
   }
   return (
     <span className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${accent.scopeBadge}`}>
-      <Globe size={10} />用户
+      <Globe size={10} />User
     </span>
   )
 }
@@ -88,7 +88,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       setFiles(data)
       onCountChange?.(data?.length || 0)
     } catch (e) {
-      handleUiError('加载 Steering 文件失败', e, { userMessage: '加载 Steering 文件失败' })
+      handleUiError('Failed to load Steering files', e, { userMessage: 'Failed to load Steering files' })
     } finally {
       setLoading(false)
     }
@@ -133,7 +133,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       setSelectedFile({ ...selectedFile, content: fullContent })
       setHasChanges(false)
     } catch (e) {
-      handleUiError('保存 Steering 文件失败', e, { userMessage: t('steering.saveFailed') || '保存失败' })
+      handleUiError('Failed to save Steering file', e, { userMessage: t('steering.saveFailed') || 'Save failed' })
     } finally {
       setSaving(false)
     }
@@ -156,13 +156,13 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
         setHasChanges(false)
       }
     } catch (e) {
-      handleUiError('删除 Steering 文件失败', e, { userMessage: '删除失败' })
+      handleUiError('Failed to delete Steering file', e, { userMessage: 'Delete failed' })
     }
   }
 
   const handleCreate = async (fileName: string, inclusion: string, filePattern: string, scope: string, name: string, description: string) => {
     const fName = fileName.endsWith('.md') ? fileName : `${fileName}.md`
-    const content = buildContent(inclusion, filePattern, '\n<!-- 在此添加你的 steering 规则 -->\n', name, description)
+    const content = buildContent(inclusion, filePattern, '\n<!-- Add your steering rules here -->\n', name, description)
     try {
       const newFile = await invoke<any>('create_steering_file', {
         fileName: fName,
@@ -176,7 +176,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       setShowCreateModal(false)
       handleSelect(newFile)
     } catch (e) {
-      handleUiError('创建 Steering 文件失败', e, { userMessage: t('steering.createFailed') || '创建失败' })
+      handleUiError('Failed to create Steering file', e, { userMessage: t('steering.createFailed') || 'Create failed' })
     }
   }
 
@@ -212,7 +212,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       upsertFile(created)
       showSuccess(t('steering.defaultCreated'), created.fileName)
     } catch (e) {
-      handleUiError('创建默认 Steering 模板失败', e, { userMessage: t('steering.createDefaultFailed') || '创建失败' })
+      handleUiError('Failed to create default Steering template', e, { userMessage: t('steering.createDefaultFailed') || 'Create failed' })
     } finally {
       setCreatingDefault(false)
     }
@@ -240,7 +240,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       }
       showSuccess(t('steering.initialCreated'), projectDir)
     } catch (e) {
-      handleUiError('初始化项目 Steering 失败', e, { userMessage: t('steering.initializeFailed') || '初始化失败' })
+      handleUiError('Failed to initialize project Steering', e, { userMessage: t('steering.initializeFailed') || 'Initialization failed' })
     } finally {
       setInitializingProject(false)
     }
@@ -257,7 +257,7 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
       upsertFile(refined)
       showSuccess(t('steering.refineSuccess'), refined.fileName)
     } catch (e) {
-      handleUiError('整理 Steering 文件失败', e, { userMessage: t('steering.refineFailed') || '整理失败' })
+      handleUiError('Failed to organize Steering file', e, { userMessage: t('steering.refineFailed') || 'Organize failed' })
     } finally {
       setRefining(false)
     }
@@ -347,10 +347,10 @@ function SteeringPanel({ onCountChange, projectDir }: any) {
 
 // inclusion 模式配色映射
 const getInclusionStyles = (accent: any): any => ({
-  always:    { color: 'text-green-500',  bg: 'bg-green-500/15', border: 'border-green-500/30', dot: 'bg-green-500', label: '始终' },
-  auto:      { color: accent.text, bg: accent.bgSoft, border: accent.borderSoft, dot: accent.solidBg, label: '自动' },
-  fileMatch: { color: accent.text, bg: accent.bgSoft, border: accent.borderSoft, dot: accent.solidBg, label: '匹配' },
-  manual:    { color: 'text-orange-500', bg: 'bg-orange-500/15', border: 'border-orange-500/30', dot: 'bg-orange-500', label: '手动' }})
+  always:    { color: 'text-green-500',  bg: 'bg-green-500/15', border: 'border-green-500/30', dot: 'bg-green-500', label: 'Always' },
+  auto:      { color: accent.text, bg: accent.bgSoft, border: accent.borderSoft, dot: accent.solidBg, label: 'Auto' },
+  fileMatch: { color: accent.text, bg: accent.bgSoft, border: accent.borderSoft, dot: accent.solidBg, label: 'Match' },
+  manual:    { color: 'text-orange-500', bg: 'bg-orange-500/15', border: 'border-orange-500/30', dot: 'bg-orange-500', label: 'Manual' }})
 
 // inclusion 徽章
 const InclusionBadge = ({ inclusion, accent }: any) => {
@@ -368,12 +368,12 @@ const InclusionBadge = ({ inclusion, accent }: any) => {
 function FileList({ files, selectedFile, onSelect, onDelete, onRefresh, onCreate, onCreateDefault, onCreateInitial, creatingDefault, initializingProject, hasProjectDir, accent, colors, t }: any) {
   const accentSolidButtonClass = getSolidAccentButton(accent)
   const inclusionStyles = getInclusionStyles(accent)
-  // 按 inclusion 分组（保持顺序）
+  // 按 inclusion Group（保持顺序）
   const groups = [
-    { key: 'always',    label: '始终包含' },
-    { key: 'auto',      label: '自动激活' },
-    { key: 'fileMatch', label: '文件匹配' },
-    { key: 'manual',    label: '手动引用' },
+    { key: 'always',    label: 'Always included' },
+    { key: 'auto',      label: 'Auto activate' },
+    { key: 'fileMatch', label: 'File match' },
+    { key: 'manual',    label: 'Manual reference' },
   ].map(g => ({
     ...g,
     files: files.filter((f: any) => parseFrontMatter(f.content).inclusion === g.key),
@@ -438,7 +438,7 @@ function FileList({ files, selectedFile, onSelect, onDelete, onRefresh, onCreate
           <div className="space-y-5">
             {groups.map(group => (
               <div key={group.key}>
-                {/* 分组标题 - 紧凑风格 */}
+                {/* Group标题 - 紧凑风格 */}
                 <div className={`flex items-center gap-2 mb-2 px-1`}>
                   <span className={`w-2 h-2 rounded-full ${group.style.dot}`} />
                   <span className={`text-xs font-semibold text-muted-foreground uppercase tracking-wider`}>{group.label}</span>
@@ -548,7 +548,7 @@ function Editor({ file, editState, hasChanges, saving, refining, inclusionOption
             <span className={`text-xs text-muted-foreground`}>{t('steering.inclusionMode')}:</span>
             <Select value={editState.inclusion} onValueChange={onInclusionChange}>
               <SelectTrigger className={`text-foreground bg-background border-input ${colors.inputFocus}`} style={{ minWidth: '120px', borderRadius: '0.5rem', height: '1.5rem', padding: '0 0.5rem', fontSize: '0.75rem' }}>
-                <SelectValue placeholder="选择模式..." />
+                <SelectValue placeholder="Select mode..." />
               </SelectTrigger>
               <SelectContent className={`glass-card border border-border`}>
                 {inclusionOptions.map((opt: any) => (
@@ -695,7 +695,7 @@ function CreateModal({ inclusionOptions, onCreate, onClose, accent, colors, t, h
             <label className={`block text-xs font-medium text-muted-foreground mb-1.5`}>{t('steering.inclusionMode')}</label>
             <Select value={inclusion} onValueChange={setInclusion}>
               <SelectTrigger className={`text-foreground bg-background border-input ${colors.inputFocus}`} style={{ borderRadius: '0.5rem' }}>
-                <SelectValue placeholder="选择模式" />
+                <SelectValue placeholder="Select mode" />
               </SelectTrigger>
               <SelectContent className={`glass-card border border-border`}>
                 {inclusionOptions.map((opt: any) => (

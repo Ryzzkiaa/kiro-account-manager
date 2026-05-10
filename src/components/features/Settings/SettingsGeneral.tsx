@@ -144,7 +144,7 @@ function SettingsGeneral({
           <p className="text-sm text-muted-foreground mb-5">{t('settings.accountDesc')}</p>
 
           <div className="space-y-3">
-            {/* 自动刷新 Token */}
+            {/* Auto刷新 Token */}
             <div className="flex items-center gap-3">
               <label className={`flex items-center gap-2 cursor-pointer px-4 py-3 rounded-xl border flex-shrink-0 transition-colors ${accountToggleContainerClass}`} title={t('settings.autoRefreshDesc')}>
                 <Switch checked={autoRefresh} onCheckedChange={handleAutoRefreshChange} />
@@ -165,7 +165,7 @@ function SettingsGeneral({
               </Select>
             </div>
 
-            {/* 机器码设置 */}
+            {/* Machine ID设置 */}
             <div className="flex items-center gap-3">
               <label className={`flex items-center gap-2 cursor-pointer px-4 py-3 rounded-xl border flex-shrink-0 transition-colors ${accountToggleContainerClass}`} title={t('settings.autoChangeMachineIdDesc')}>
                 <Switch checked={autoChangeMachineId} onCheckedChange={handleAutoChangeMachineIdChange} />
@@ -191,7 +191,7 @@ function SettingsGeneral({
               <span className="text-xs text-muted-foreground ml-1">({t('settings.privacyModeHint')})</span>
             </label>
 
-            {/* 自动换号 */}
+            {/* Auto换号 */}
             <div className="space-y-2">
               <label className={`flex items-center gap-2 cursor-pointer px-4 py-3 rounded-xl border transition-colors ${accountToggleContainerClass}`} title={t('settings.autoSwitchDesc')}>
                 <Switch checked={autoSwitchEnabled} onCheckedChange={handleAutoSwitchEnabledChange} />
@@ -247,7 +247,7 @@ function SettingsGeneral({
                   {appDataDir || t('common.loading')}
                 </code>
                 {appDataDir && (
-                  <button onClick={() => copyToClipboard(appDataDir, 'appDataDir')} className="p-2 rounded-lg hover:bg-muted/50 transition-colors flex-shrink-0" title="复制路径">
+                  <button onClick={() => copyToClipboard(appDataDir, 'appDataDir')} className="p-2 rounded-lg hover:bg-muted/50 transition-colors flex-shrink-0" title="Copy path">
                     {copiedField === 'appDataDir' ? <Check size={16} className="text-green-500" /> : <Copy size={16} className="text-muted-foreground" />}
                   </button>
                 )}
@@ -268,7 +268,7 @@ function SettingsGeneral({
         </CardContent>
       </Card>
 
-      {/* 浏览器 */}
+      {/* Browse器 */}
       <Card className="card-glow animate-slide-in-left delay-250">
         <CardContent className="p-6">
           <div className="flex items-center gap-2 mb-1">
@@ -307,7 +307,7 @@ function SettingsGeneral({
               </button>
             </div>
 
-            {/* 检测到的浏览器列表 */}
+            {/* 检测到的Browse器列表 */}
             {showBrowserList && detectedBrowsers.length > 0 && (
               <div className="p-4 rounded-xl border border-border bg-muted/30 animate-slide-in-down">
                 <div className="flex items-center justify-between mb-3">
@@ -379,7 +379,7 @@ function SettingsGeneral({
         </CardContent>
       </Card>
 
-      {/* 系统机器码 */}
+      {/* 系统Machine ID */}
       <Card className="card-glow animate-slide-in-left delay-300">
         <CardContent className="p-6">
           <div className="flex items-center gap-2 mb-1">
@@ -411,7 +411,7 @@ function SettingsGeneral({
                   {systemMachineInfo?.machineGuid || t('common.loading')}
                 </code>
                 {systemMachineInfo?.machineGuid && (
-                  <button onClick={() => copyToClipboard(systemMachineInfo.machineGuid, 'sysMachineGuid')} className="p-2 rounded-lg hover:bg-muted/50 transition-colors flex-shrink-0" title="复制">
+                  <button onClick={() => copyToClipboard(systemMachineInfo.machineGuid, 'sysMachineGuid')} className="p-2 rounded-lg hover:bg-muted/50 transition-colors flex-shrink-0" title="Copy">
                     {copiedField === 'sysMachineGuid' ? <Check size={16} className="text-green-500" /> : <Copy size={16} className="text-muted-foreground" />}
                   </button>
                 )}

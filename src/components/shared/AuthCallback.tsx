@@ -16,7 +16,7 @@ export default function AuthCallback() {
   const closeCurrentPage = async () => {
     const currentUrl = new URL(window.location.href)
     if (currentUrl.pathname === '/callback') {
-      // 如果在 /callback 路径，跳转到账号管理页面而不是关闭
+      // 如果在 /callback 路径，跳转到账号管理页面而不是Close
       localStorage.setItem('activeMenu', 'accounts')
       currentUrl.pathname = '/'
       currentUrl.search = ''
@@ -25,28 +25,28 @@ export default function AuthCallback() {
       return
     }
     
-    // 优先尝试关闭 Tauri 窗口
+    // 优先尝试Close Tauri 窗口
     try {
       const { getCurrentWindow } = await import('@tauri-apps/api/window')
       await getCurrentWindow().close()
       return
     } catch (_) {
-      // 如果不是 Tauri 环境，fallback 到普通关闭
+      // 如果不是 Tauri 环境，fallback 到普通Close
     }
 
-    // 尝试关闭浏览器窗口
+    // 尝试CloseBrowse器窗口
     window.close()
     
-    // 如果窗口未关闭，显示提示
+    // 如果窗口未Close，显示提示
     setTimeout(() => {
       if (!document.hidden) {
-        setMessage('如果窗口未自动关闭，请手动关闭此页面并返回应用。')
+        setMessage('If the window did not close automatically, close it manually and return to the app.')
       }
     }, 500)
   }
 
   useEffect(() => {
-    // 后端 login_social 已完成 OAuth 流程（token 交换 + 保存账号）
+    // 后端 login_social 已Done OAuth 流程（token 交换 + 保存账号）
     // 前端只需显示成功并跳转
     setStatus('success')
     setMessage(t('callback.success'))

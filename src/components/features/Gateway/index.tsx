@@ -202,29 +202,29 @@ function GatewayPage() {
 
   const consoleHighlights = useMemo(() => ([
     {
-      label: '当前入口',
+      label: 'Current entry',
       value: effectiveBaseUrl,
-      detail: `${effectiveConfig.localOnly ? '仅本机访问' : '允许远程访问'} · ${status.running ? '运行中' : '待启动'}`},
+      detail: `${effectiveConfig.localOnly ? 'Local only' : 'Remote allowed'} · ${status.running ? 'Running' : 'Pending start'}`},
     {
-      label: '客户端 Key',
+      label: 'Client Key',
       value: effectiveSecuritySummary.apiKeyState,
       detail: integrationSummary.authLabel},
     {
-      label: '路由模式',
+      label: 'Routing mode',
       value: effectiveRoutingSummary.modeLabel,
       detail: `${effectiveRoutingSummary.selectionLabel}：${effectiveRoutingSummary.selectionValue}`},
     {
-      label: '最近风险',
-      value: latestErrorEntry ? '需要排查' : '状态平稳',
-      detail: latestErrorEntry?.message || `最后同步 ${lastStatusSyncAt}`},
+      label: 'Recent risks',
+      value: latestErrorEntry ? 'Needs check' : 'Status stable',
+      detail: latestErrorEntry?.message || `Last sync: ${lastStatusSyncAt}`},
     {
-      label: '观测样本',
-      value: `${requestLogSummary.total} 条请求`,
-      detail: `成功率 ${requestMetrics.successRateLabel} · 错误率 ${requestMetrics.errorRateLabel}`},
+      label: 'Observation sample',
+      value: `${requestLogSummary.total} requests`,
+      detail: `Success rate ${requestMetrics.successRateLabel} · Error rate ${requestMetrics.errorRateLabel}`},
     {
-      label: '运行差异',
-      value: hasRuntimeChanges ? '需重启生效' : '运行态已对齐',
-      detail: hasUnsavedChanges ? '页面有未保存配置' : '配置已保存'},
+      label: 'Runtime diff',
+      value: hasRuntimeChanges ? 'Restart required' : 'Runtime aligned',
+      detail: hasUnsavedChanges ? 'There is unsaved config on the page' : 'Config saved'},
   ]), [
     effectiveBaseUrl,
     effectiveConfig.localOnly,
@@ -246,37 +246,37 @@ function GatewayPage() {
   const operationsChecklist = useMemo(() => {
     const checks = [
       {
-        label: '配置健康',
-        status: hasFieldErrors ? '待修正' : '正常',
+        label: 'Config healthy',
+        status: hasFieldErrors ? 'Needs fix' : 'Active',
         tone: hasFieldErrors ? 'red' : 'green',
-        detail: hasFieldErrors ? '存在表单错误，保存和启动会被拦截。' : '当前表单字段满足反代启动要求。'},
+        detail: hasFieldErrors ? 'Form has errors. Save and Start are blocked.' : 'The current form meets the gateway startup requirements.'},
       {
-        label: '运行状态',
-        status: status.running ? '运行中' : '未启动',
+        label: 'Running status',
+        status: status.running ? 'Running' : 'Not started',
         tone: status.running ? 'green' : 'gray',
         detail: status.running
-          ? `当前监听 ${statusSummary.listen}，请求计数 ${statusSummary.requests}。`
-          : '当前尚未拉起反代，可直接使用现有配置启动。'},
+          ? `Listening on ${statusSummary.listen}. Request count: ${statusSummary.requests}.`
+          : 'The gateway is not running yet. Start directly with the existing config.'},
       {
-        label: '配置同步',
-        status: hasUnsavedChanges ? '未保存' : '已保存',
+        label: 'Config synced',
+        status: hasUnsavedChanges ? 'Unsaved' : 'Saved',
         tone: hasUnsavedChanges ? 'yellow' : 'teal',
         detail: hasUnsavedChanges
-          ? '页面配置已经变化，如需长期保留请先保存配置。'
-          : '页面配置已与配置文件保持一致。'},
+          ? 'The page config has changed. Save Config to persist.'
+          : 'The page config is in sync with the config file.'},
       {
-        label: '运行差异',
-        status: hasRuntimeChanges ? '待重启' : '已对齐',
+        label: 'Runtime diff',
+        status: hasRuntimeChanges ? 'Pending restart' : 'Aligned',
         tone: hasRuntimeChanges ? 'orange' : 'teal',
         detail: hasRuntimeChanges
-          ? '反代仍在使用旧运行参数，需要重启后才会切换到新配置。'
-          : '当前运行参数与页面快照一致。'},
+          ? 'The gateway is still using the old runtime parameters. Restart to apply the new config.'
+          : 'The running parameters match the page snapshot.'},
     ]
 
     if (latestErrorEntry) {
       checks.push({
-        label: '最近风险',
-        status: `${latestErrorEntry.count} 次`,
+        label: 'Recent risks',
+        status: `${latestErrorEntry.count} times`,
         tone: 'orange',
         detail: latestErrorEntry.message})
     }
@@ -288,15 +288,15 @@ function GatewayPage() {
     {
       label: 'Anthropic Messages API',
       value: '/v1/messages',
-      detail: '使用 ANTHROPIC_BASE_URL + ANTHROPIC_API_KEY 直连本地反代，支持原生 Messages API 格式。'},
+      detail: 'Uses ANTHROPIC_BASE_URL + ANTHROPIC_API_KEY to connect directly to the local gateway. Supports native Messages API format.'},
     {
       label: 'OpenAI API',
       value: '/v1/chat/completions, /v1/responses',
-      detail: '使用 OPENAI_BASE_URL + OPENAI_API_KEY，支持 Chat Completions 和 Responses 两种格式，兼容标准 OpenAI 客户端库。'},
+      detail: 'Uses OPENAI_BASE_URL + OPENAI_API_KEY. Supports both Chat Completions and Responses formats. Compatible with standard OpenAI client libraries.'},
     {
-      label: '排障入口',
-      value: '观测页',
-      detail: '日志目录、错误历史、请求明细都统一收口在观测页，不需要再翻系统日志。'},
+      label: 'Troubleshooting entry',
+      value: 'Observability',
+      detail: 'Log directory, error history and request details are all unified on the observability page. No need to dig through system logs.'},
   ]), [])
 
   const pollingFallbackConfig = useMemo(
@@ -467,7 +467,7 @@ function GatewayPage() {
     if (!hasFieldErrors) {
       return false
     }
-    pushError('请先修正表单错误后再继续')
+    pushError('Fix the form errors before continuing')
     return true
   }
 
@@ -536,14 +536,14 @@ function GatewayPage() {
   const handleAutoStartToggle = async (checked: boolean) => {
     setField('enabled', checked)
     
-    // 延迟执行，确保 setField 先更新状态
+    // 延迟执行，确保 setField 先更新Status
     setTimeout(async () => {
       try {
-        // 先保存配置
+        // 先Save Config
         await saveGatewayConfig({ ...config, enabled: checked })
         setSavedConfigSnapshot(buildGatewayConfigSnapshot({ ...config, enabled: checked }))
         
-        // 如果勾选自动启动且配置有效，立即启动反代
+        // 如果勾选Auto启动且ConfigValid，立即Start Gateway
         if (checked && !hasFieldErrors) {
           setSaving(true)
           const st = await startGateway({ ...config, enabled: checked })
@@ -553,7 +553,7 @@ function GatewayPage() {
           setLastStatusSyncAt(formatGatewayTimestamp())
           setSaving(false)
         } else if (!checked && status.running) {
-          // 如果取消自动启动且反代正在运行，停止反代
+          // 如果取消Auto启动且反代正在运行，Stop Gateway
           setSaving(true)
           await stopGateway()
           setStatus(prev => ({ ...prev, running: false }))
@@ -589,14 +589,14 @@ function GatewayPage() {
                   <Stack gap="sm">
                     <Group justify="space-between" align="flex-start">
                       <Stack gap={6}>
-                        <Text fw={700} className={"text-foreground"}>Kiro API 反代</Text>
+                        <Text fw={700} className={"text-foreground"}>Kiro API Gateway</Text>
                         <Text size="sm" className={"text-muted-foreground"}>
-                          把入口状态、客户端接入、安全边界和观测线索压到一屏里，优先处理保存/启动/重启这几类主动作。
+                          Entry status, client integration, security boundaries and observability are all on one screen. Save/Start/Restart are the primary actions.
                         </Text>
                       </Stack>
                       <Group gap="xs">
                         <Badge color="indigo">Gateway Console</Badge>
-                        <Badge color={status.running ? 'green' : 'gray'}>{status.running ? '流量入口已在线' : '等待启动'}</Badge>
+                        <Badge color={status.running ? 'green' : 'gray'}>{status.running ? 'Entry traffic online' : 'Waiting to start'}</Badge>
                       </Group>
                     </Group>
 
@@ -617,13 +617,13 @@ function GatewayPage() {
             <Group justify="space-between" align="flex-start">
               <Stack gap={4}>
                 <Group gap="xs">
-                  <Badge color={status.running ? 'green' : 'gray'}>{status.running ? '反代运行中' : '反代未启动'}</Badge>
-                  <Badge color={effectiveConfig.localOnly ? 'teal' : 'yellow'}>{effectiveConfig.localOnly ? '仅本机访问' : '允许远程访问'}</Badge>
+                  <Badge color={status.running ? 'green' : 'gray'}>{status.running ? 'Gateway running' : 'Gateway not running'}</Badge>
+                  <Badge color={effectiveConfig.localOnly ? 'teal' : 'yellow'}>{effectiveConfig.localOnly ? 'Local only' : 'Allow remote access'}</Badge>
                   <Badge variant="light" color={hasUnsavedChanges ? 'yellow' : 'teal'}>
-                    {hasUnsavedChanges ? '存在未保存配置' : '配置已保存'}
+                    {hasUnsavedChanges ? 'Unsaved config exists' : 'Config saved'}
                   </Badge>
                 </Group>
-                <Text fw={700} className={"text-foreground"}>当前入口 {effectiveBaseUrl}</Text>
+                <Text fw={700} className={"text-foreground"}>Current entry {effectiveBaseUrl}</Text>
                 <Text size="sm" className={"text-muted-foreground"}>
                   {effectiveRoutingSummary.modeLabel} · {effectiveRoutingSummary.selectionValue} · {effectiveSecuritySummary.apiKeyState}
                 </Text>
@@ -636,7 +636,7 @@ function GatewayPage() {
                   disabled={!hasUnsavedChanges || hasFieldErrors || saving || loading}
                 >
                   <Activity size={16} className="mr-1" />
-                  保存配置
+                  Save Config
                 </Button>
                 {status.running ? (
                   <Button
@@ -645,7 +645,7 @@ function GatewayPage() {
                     disabled={hasFieldErrors || saving || loading}
                   >
                     <RotateCcw size={16} className="mr-1" />
-                    重启反代
+                    Restart Gateway
                   </Button>
                 ) : null}
                 {!status.running ? (
@@ -655,7 +655,7 @@ function GatewayPage() {
                     className="bg-green-500 hover:bg-green-600 text-white"
                   >
                     <Play size={16} className="mr-1" />
-                    启动反代
+                    Start Gateway
                   </Button>
                 ) : (
                   <Button
@@ -664,7 +664,7 @@ function GatewayPage() {
                     className="bg-red-500 hover:bg-red-600 text-white"
                   >
                     <Square size={16} className="mr-1" />
-                    停止反代
+                    Stop Gateway
                   </Button>
                 )}
               </Group>
@@ -672,23 +672,23 @@ function GatewayPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="border rounded-xl p-4">
-                <Text size="xs" className={"text-muted-foreground"}>运行快照</Text>
+                <Text size="xs" className={"text-muted-foreground"}>Runtime Snapshot</Text>
                 <Text fw={700} className={"text-foreground"}>{statusSummary.listen}</Text>
                 <Text size="sm" className={"text-muted-foreground"} mt={4}>
                   {statusSummary.routing} · {statusSummary.region}
                 </Text>
               </Card>
               <Card className="border rounded-xl p-4">
-                <Text size="xs" className={"text-muted-foreground"}>接入与鉴权</Text>
+                <Text size="xs" className={"text-muted-foreground"}>Integration & Auth</Text>
                 <Text fw={700} className={"text-foreground"}>{integrationSummary.endpointLabel}</Text>
                 <Text size="sm" className={"text-muted-foreground"} mt={4}>
                   {integrationSummary.authLabel}
                 </Text>
               </Card>
               <Card className="border rounded-xl p-4">
-                <Text size="xs" className={"text-muted-foreground"}>最新风险</Text>
+                <Text size="xs" className={"text-muted-foreground"}>Latest Risks</Text>
                 <Text fw={700} className={"text-foreground"}>
-                  {latestErrorEntry ? '最近有错误请求' : '最近未发现错误'}
+                  {latestErrorEntry ? 'Recent error requests' : 'No recent errors'}
                 </Text>
                 <Text size="sm" className={"text-muted-foreground"} mt={4}>
                   {latestErrorEntry?.lastSeenAt || lastStatusSyncAt}

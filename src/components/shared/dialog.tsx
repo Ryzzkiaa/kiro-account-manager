@@ -100,7 +100,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(({
               )}
             >
               <X size={18} className="text-muted-foreground" />
-              <span className="sr-only">关闭</span>
+              <span className="sr-only">Close</span>
             </CloseButton>
           )}
         </DialogPanel>
@@ -264,7 +264,7 @@ const DialogFooter = React.forwardRef<HTMLDivElement, DialogFooterProps>(({ clas
 DialogFooter.displayName = "DialogFooter"
 
 /**
- * DialogClose - 关闭按钮
+ * DialogClose - Close按钮
  */
 const DialogClose = CloseButton
 

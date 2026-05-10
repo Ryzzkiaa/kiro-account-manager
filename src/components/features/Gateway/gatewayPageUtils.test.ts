@@ -34,7 +34,7 @@ test('formatGatewayAccountOptionLabel falls back to userId only when email is mi
     formatGatewayAccountOptionLabel({
       label: 'Kiro BuilderId 账号',
       id: '0d24370c-1111-2222-3333-444455556666'}),
-    '未知账号'
+    'Unknown account'
   )
 })
 
@@ -49,7 +49,7 @@ test('createGatewayFieldErrors rejects unsupported host values', () => {
     groupId: null,
     allowedIpsText: ''})
 
-  assert.equal(errors.host, '监听地址必须是 localhost、IPv4 或 IPv6 地址')
+  assert.equal(errors.host, 'Listen address must be localhost, an IPv4 or IPv6 address')
 })
 
 test('createGatewayFieldErrors requires allowlist when remote access is enabled', () => {
@@ -64,7 +64,7 @@ test('createGatewayFieldErrors requires allowlist when remote access is enabled'
     localOnly: false,
     allowedIpsText: ''})
 
-  assert.equal(errors.allowedIpsText, '允许远程访问时必须至少配置一个白名单来源 IP')
+  assert.equal(errors.allowedIpsText, 'At least one whitelisted source IP must be configured to allow remote access')
 })
 
 test('buildGatewayConnectHost maps wildcard binds to a usable client host', () => {
@@ -120,7 +120,7 @@ test('createGatewayFieldErrors requires at least one client api key', () => {
     localOnly: true,
     allowedIpsText: ''})
 
-  assert.equal(errors.clientApiKeysText, '必须至少填写一个客户端 API Key')
+  assert.equal(errors.clientApiKeysText, 'At least one client API key must be provided')
 })
 
 test('buildGatewaySecuritySummary reports multi-key state', () => {
@@ -132,5 +132,5 @@ test('buildGatewaySecuritySummary reports multi-key state', () => {
       logLevel: 'info'}})
 
   assert.equal(summary.allowedIpsCount, 1)
-  assert.equal(summary.apiKeyState, '已配置 2 个客户端 Key')
+  assert.equal(summary.apiKeyState, '已Config 2 个Client Key')
 })

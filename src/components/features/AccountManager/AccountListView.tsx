@@ -180,7 +180,7 @@ const ListRow = memo(function ListRow({
           <div className="flex items-center gap-1 flex-wrap">
             {account.tagLinks.slice(0, 3).map(tagLink => {
               const tag = tagMap.get(tagLink.tagId)
-              const tagName = tag?.name || tagLink.tagName || '标签'
+              const tagName = tag?.name || tagLink.tagName || 'Tags'
               const tagColor = tag?.color || '#888888'
               return (
                 <span
@@ -316,24 +316,24 @@ function AccountListView({
           />
           <span className="text-sm text-muted-foreground font-medium">{selectedIds.length > 0 ? `${t('common.selected')} ${selectedIds.length}` : t('common.selectAll')}</span>
         </label>
-        <span className="text-sm text-muted-foreground font-medium">{accounts.length === totalCount ? `共 ${totalCount} 个账号` : `${accounts.length} / ${totalCount} 个账号`}</span>
+        <span className="text-sm text-muted-foreground font-medium">{accounts.length === totalCount ? `${totalCount} accounts total` : `${accounts.length} / ${totalCount} accounts`}</span>
       </div>
 
       <div className="flex items-center gap-3 px-4 py-3 bg-muted/50 border border-border rounded-t-xl text-muted-foreground text-[10px] font-bold uppercase tracking-widest">
         <div className="w-4" />
-        <div className="w-48">邮箱</div>
-        <div className="w-20 text-center">账号类型</div>
-        <div className="w-20 text-center">订阅类型</div>
+        <div className="w-48">Email</div>
+        <div className="w-20 text-center">Account Type</div>
+        <div className="w-20 text-center">Subscription Type</div>
         <button type="button" onClick={() => handleSort('usage')} className="w-24 text-left hover:text-primary transition-colors">
-          配额<SortIcon field="usage" />
+          Quota<SortIcon field="usage" />
         </button>
-        <div className="w-12 text-center">状态</div>
-        <div className="w-14 text-center">机器码</div>
+        <div className="w-12 text-center">Status</div>
+        <div className="w-14 text-center">Machine ID</div>
         <button type="button" onClick={() => handleSort('trial')} className="w-28 text-left hover:text-primary transition-colors">
-          过期|试用<SortIcon field="trial" />
+          Expires|Trial<SortIcon field="trial" />
         </button>
-        <div className="w-16">分组</div>
-        <div className="flex-1">标签</div>
+        <div className="w-16">Group</div>
+        <div className="flex-1">Tags</div>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-auto border border-t-0 border-border rounded-b-xl glass-card no-scrollbar">

@@ -7,7 +7,7 @@ import { getThemeAccent } from '../KiroConfig/themeAccent'
 import { useMemo } from 'react'
 
 
-// 配额总览卡片
+// Quota总览卡片
 function QuotaOverviewCard({ stats, colors, t }) {
   const { theme } = useApp()
   const accent = useMemo(() => getThemeAccent(theme), [theme])

@@ -79,7 +79,7 @@
         "silent": true
       },
       "wix": {
-        "language": "zh-CN",
+        "language": "en-US",
         "template": "wix/main.wxs"
       }
     },

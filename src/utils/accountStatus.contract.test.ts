@@ -31,7 +31,7 @@ assert.equal(isActiveStatus(cappedAccount), false)
 assert.equal(isUnavailableStatus(cappedAccount), true)
 assert.deepEqual(getAccountStatusMeta(cappedAccount), {
   key: 'capped',
-  label: '封顶',
+  label: 'Capped',
   tone: 'warning'
 })
 

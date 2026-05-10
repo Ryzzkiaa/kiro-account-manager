@@ -14,7 +14,7 @@ function UsageDistribution({ tokens, colors, t }) {
   const accent = useMemo(() => getThemeAccent(theme), [theme])
   
   
-  // 计算使用率（使用统一的 getQuota 和 getUsed 函数）
+  // 计算使用率（使用统一的 getQuota and getUsed 函数）
   const getUsagePercent = (account) => {
     const quota = getQuota(account)
     const used = getUsed(account)
@@ -27,7 +27,7 @@ function UsageDistribution({ tokens, colors, t }) {
     high: tokens.filter(a => getUsagePercent(a) >= 70).length
   }
   
-  // 账号配额排行（前5，使用统一的 getQuota 和 getUsed 函数）
+  // 账号Quota排行（前5，使用统一的 getQuota and getUsed 函数）
   const topAccounts = [...tokens]
     .map(a => {
       const used = getUsed(a)
@@ -80,7 +80,7 @@ function UsageDistribution({ tokens, colors, t }) {
         </CardContent>
       </Card>
 
-      {/* 账号配额排行 */}
+      {/* 账号Quota排行 */}
       <Card className="card-glow animate-scale-in">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
