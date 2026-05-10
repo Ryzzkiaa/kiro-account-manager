@@ -1,11 +1,11 @@
 /**
- * 并发控制工具
+ * Concurrency control utilities
  */
 
 /**
- * 根据任务数量计算并发数
- * @param count - 任务数量
- * @returns 并发数
+ * Calculate concurrency based on the number of tasks
+ * @param count - Number of tasks
+ * @returns Concurrency
  */
 export const getConcurrency = (count: number): number => {
   if (count <= 10) return 10
@@ -17,11 +17,11 @@ export const getConcurrency = (count: number): number => {
 }
 
 /**
- * 分批执行异步任务
- * @param tasks - 任务函数数组，每个函数返回 Promise
- * @param concurrency - 并发数
- * @param onProgress - 进度回调 (completed, total)
- * @returns 所有任务的结果
+ * Execute async tasks in batches
+ * @param tasks - Array of task functions; each returns a Promise
+ * @param concurrency - Number of concurrent tasks
+ * @param onProgress - Progress callback (completed, total)
+ * @returns Results for all tasks
  */
 export const runWithConcurrency = async <T>(
   tasks: Array<() => Promise<T>>, 

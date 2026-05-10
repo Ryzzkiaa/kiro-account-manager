@@ -200,18 +200,18 @@ const AccountCard = memo(function AccountCard({
           </div>
           <div className="flex items-center justify-between text-[10px] font-medium">
             <span className="text-foreground">{formatUsage(used)} / {formatUsage(quota)}</span>
-            <span className="text-muted-foreground">剩余 {formatUsage(quota - used)}</span>
+            <span className="text-muted-foreground">{t('common.remaining')} {formatUsage(quota - used)}</span>
           </div>
           {(account.expiresAt || nextDateReset) && (
             <div className="flex items-center justify-between text-[10px] pt-2 mt-2 border-t border-border/30 gap-2">
               {account.expiresAt && (
                 <span className={`flex items-center gap-1 ${cardData.isExpired ? 'text-red-500 font-bold bg-red-500/10 px-1.5 py-0.5 rounded' : 'text-muted-foreground'}`}>
-                  {cardData.isExpired && '⚠️ '}Token: {new Date(account.expiresAt.replace(/\//g, '-')).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  {cardData.isExpired && '⚠️ '}Token: {new Date(account.expiresAt.replace(/\//g, '-')).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
               {nextDateReset && (
                 <span className="text-muted-foreground whitespace-nowrap">
-                  {new Date(nextDateReset * 1000).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}重置
+                  {t('common.reset')} {new Date(nextDateReset * 1000).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}
                 </span>
               )}
             </div>

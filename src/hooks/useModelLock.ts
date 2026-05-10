@@ -3,20 +3,20 @@ import { invoke } from '@tauri-apps/api/core'
 import { AppSettings } from '../contexts/AppSettingsContext'
 
 /**
- * 模型锁定检查 Hook
- * @param appSettings - 应用设置
- * @param settingsLoading - 设置是否加载中
+ * Model lock check hook
+ * @param appSettings - App settings
+ * @param settingsLoading - Whether settings are loading
  */
 export function useModelLock(appSettings: AppSettings | null, settingsLoading: boolean) {
   const modelLockTimerRef = useRef<NodeJS.Timeout | null>(null)
   const appSettingsRef = useRef<AppSettings | null>(appSettings)
 
-  // 同步 appSettings 到 ref
+  // Sync appSettings into the ref
   useEffect(() => {
     appSettingsRef.current = appSettings
   }, [appSettings])
 
-  // 检查并恢复锁定的模型
+  // Check and restore the locked model
   const checkAndRestoreLockedModel = async () => {
     try {
       const settings = appSettingsRef.current
@@ -29,24 +29,24 @@ export function useModelLock(appSettings: AppSettings | null, settingsLoading: b
         await invoke('set_kiro_model', { model: settings.lockedModel })
       }
     } catch (e) {
-      // 静默处理
+      // Handle silently
     }
   }
 
-  // 启动定时器
+  // Start the timer
   const startModelLockTimer = () => {
     if (modelLockTimerRef.current) {
       clearInterval(modelLockTimerRef.current)
     }
 
-    // 启动时立即检查一次
+    // Run an immediate check on start
     checkAndRestoreLockedModel()
 
-    // 每 30 秒检查一次
+    // Check every 30 seconds
     modelLockTimerRef.current = setInterval(checkAndRestoreLockedModel, 30 * 1000)
   }
 
-  // 设置加载完成后启动定时器
+  // Start the timer once settings have loaded
   useEffect(() => {
     if (settingsLoading) return
 

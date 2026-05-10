@@ -7,38 +7,38 @@ import { applyMachineGuid, buildSwitchParams } from '../utils/kiroSwitch'
 import { Account } from '../types/account'
 import { AppSettings } from '../contexts/AppSettingsContext'
 
-// 默认值
-const DEFAULT_THRESHOLD = 1 // 余额阈值
-const DEFAULT_INTERVAL = 5  // 检查间隔（分钟）
+// Defaults
+const DEFAULT_THRESHOLD = 1 // Balance threshold
+const DEFAULT_INTERVAL = 5  // Check interval (minutes)
 
 /**
- * 自动换号 Hook
- * 当当前账号余额低于阈值时，自动切换到其他可用账号
+ * Auto-switch account hook.
+ * When the current account's balance drops below the threshold, switch to another available account.
  */
 export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: boolean) {
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const appSettingsRef = useRef<AppSettings | null>(appSettings)
 
-  // 同步 appSettings 到 ref
+  // Sync appSettings into the ref
   useEffect(() => {
     appSettingsRef.current = appSettings
   }, [appSettings])
 
-  // 检查并自动切换账号
+  // Check and auto-switch if needed
   const checkAndAutoSwitch = async () => {
     const settings = appSettingsRef.current
     
-    // 未启用自动换号
+    // Auto-switch is not enabled
     if (!settings || !settings.autoSwitchEnabled) return
 
     const threshold = settings.autoSwitchThreshold ?? DEFAULT_THRESHOLD
 
     try {
-      // 获取所有账号
+      // Fetch all accounts
       const accounts = await invoke<Account[]>('get_accounts')
       if (!accounts?.length) return
 
-      // 获取当前使用的账号（从本地 Kiro 凭证）
+      // Get the currently used account (from local Kiro credentials)
       let currentAccount: Account | undefined
       try {
         const localToken = await invoke<{ refreshToken?: string }>('get_kiro_local_token')
@@ -53,7 +53,7 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
         return
       }
 
-      // 先刷新当前账号状态获取最新余额
+      // First sync the current account to get the latest balance
       try {
         const syncResult = await invoke<{ account: Account }>('sync_account', { id: currentAccount.id })
         currentAccount = syncResult.account
@@ -69,7 +69,7 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
             })
             emit('accounts-updated')
           } catch (updateErr) {
-            // 静默处理
+            // Handle silently
           }
           return
         } else if (errorMsg.includes('AUTH_ERROR') || errorMsg.includes('401') || errorMsg.includes('invalid')) {
@@ -82,29 +82,29 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
             })
             emit('accounts-updated')
           } catch (updateErr) {
-            // 静默处理
+            // Handle silently
           }
           return
         }
       }
 
-      // 计算剩余额度
+      // Compute the remaining balance
       const quota = getQuota(currentAccount)
       const used = getUsed(currentAccount)
       const remaining = quota - used
 
-      // 检查是否需要切换
+      // Check whether a switch is needed
       if (remaining > threshold) {
         return
       }
 
-      // 查找可用账号
+      // Find an available account
       const availableAccount = accounts.find(acc => {
-        // 排除当前账号
+        // Exclude the current account
         if (acc.id === (currentAccount as Account).id) return false
-        // 排除不可用账号
+        // Exclude unavailable accounts
         if (isUnavailableStatus(acc)) return false
-        // 排除余额不足的账号
+        // Exclude accounts with insufficient balance
         const accQuota = getQuota(acc)
         const accUsed = getUsed(acc)
         const accRemaining = accQuota - accUsed
@@ -116,7 +116,7 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
         return
       }
 
-      // 执行切换
+      // Perform the switch
       const switchableAccount = await applyMachineGuid(availableAccount, settings)
       const params = buildSwitchParams(switchableAccount)
       await invoke('switch_kiro_account', { params })
@@ -125,13 +125,13 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
       emit('account-switched', { email: availableAccount.email })
 
     } catch (e) {
-      // 静默处理
+      // Handle silently
     }
   }
 
-  // 启动定时器
+  // Start the timer
   const startAutoSwitchTimer = () => {
-    // 先清理旧定时器
+    // Clear any existing timer first
     if (timerRef.current) {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -143,14 +143,14 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
     const interval = settings.autoSwitchInterval ?? DEFAULT_INTERVAL
     const intervalMs = interval * 60 * 1000
 
-    // 立即检查一次
+    // Run an immediate check
     checkAndAutoSwitch()
 
-    // 设置定时检查
+    // Schedule periodic checks
     timerRef.current = setInterval(checkAndAutoSwitch, intervalMs)
   }
 
-  // 停止定时器
+  // Stop the timer
   const stopAutoSwitchTimer = () => {
     if (timerRef.current) {
       clearInterval(timerRef.current)
@@ -158,7 +158,7 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
     }
   }
 
-  // 设置加载完成后启动定时器
+  // Start the timer once settings have loaded
   useEffect(() => {
     if (settingsLoading) return
 
@@ -172,7 +172,7 @@ export function useAutoSwitch(appSettings: AppSettings | null, settingsLoading: 
     }
   }, [settingsLoading])
 
-  // 监听设置变化
+  // React to settings changes
   useEffect(() => {
     if (settingsLoading) return
     

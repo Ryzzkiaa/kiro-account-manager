@@ -52,7 +52,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<any>(null)
 
-  // 加载数据
+  // Load data
   const loadData = useCallback(async () => {
     try {
       setError(null)
@@ -67,20 +67,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // 初始加载 + 监听事件
+  // Initial load + event listeners
   useEffect(() => {
     let unlistenLogin: UnlistenFn | null = null
     let unlistenAccounts: UnlistenFn | null = null
     let mounted = true
     
     const setup = async () => {
-      // 监听登录成功事件，刷新数据
+      // Refresh data on login-success event
       unlistenLogin = await listen('login-success', () => {
         if (!mounted) return
         loadData()
       })
       
-      // 监听账号数据变化
+      // Listen for account data changes
       unlistenAccounts = await listen('accounts-updated', () => {
         if (!mounted) return
         loadData()
@@ -99,7 +99,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [loadData])
 
-  // 刷新所有数据
+  // Refresh all data
   const refresh = useCallback(async () => {
     setRefreshing(true)
     try {
@@ -109,23 +109,23 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
   }, [loadData])
 
-  // 刷新单个账号
+  // Refresh a single account
   const refreshAccount = useCallback(async (id: string) => {
     try {
       const result = await invoke<{ warning?: string }>('sync_account', { id })
       if (result.warning) {
-        console.warn(`[账号同步警告] ${result.warning}`)
+        console.warn(`[Account Sync Warning] ${result.warning}`)
       }
     } catch (e) {
-      // 错误处理
+      // Error handling
     }
     await loadData()
   }, [loadData])
 
-  // 缓存统计数据
+  // Cached statistics
   const stats = useMemo(() => calcAccountStats(accounts), [accounts])
 
-  // 缓存当前账号匹配
+  // Cached current account match
   const currentAccount = useMemo(() => {
     if (!localToken) return null
     return accounts.find(a =>
@@ -134,7 +134,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     )
   }, [accounts, localToken])
 
-  // 当前账号配额信息
+  // Current account quota info
   const currentQuotaInfo = useMemo<QuotaInfo>(() => {
     if (!currentAccount) return { quota: 0, used: 0, percent: 0 }
     const quota = getQuota(currentAccount)

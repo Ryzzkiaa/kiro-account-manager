@@ -40,7 +40,7 @@ interface AppSettingsContextValue {
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null)
 
-// 默认设置
+// Default settings
 const DEFAULT_SETTINGS: AppSettings = {
   lockModel: false,
   lockedModel: null,
@@ -74,20 +74,20 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [loading, setLoading] = useState(true)
 
-  // 加载设置
+  // Load settings
   const loadSettings = async () => {
     try {
       const appSettings = await invoke<AppSettings>('get_app_settings')
       setSettings(appSettings || DEFAULT_SETTINGS)
     } catch (err) {
-      console.error('[AppSettings] 加载失败:', err)
+      console.error('[AppSettings] Failed to load:', err)
       setSettings(DEFAULT_SETTINGS)
     } finally {
       setLoading(false)
     }
   }
 
-  // 更新设置
+  // Update settings
   const updateSettings = async (updates: Partial<AppSettings>) => {
     try {
       await invoke('save_app_settings', { settings: updates })
@@ -98,7 +98,7 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
       })
       return nextSettings
     } catch (err) {
-      console.error('[AppSettings] 保存失败:', err)
+      console.error('[AppSettings] Failed to save:', err)
       return null
     }
   }

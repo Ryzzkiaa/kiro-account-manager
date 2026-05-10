@@ -50,7 +50,7 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             theme: Some("dark".to_string()),
-            locale: Some("zh-CN".to_string()),
+            locale: Some("en-US".to_string()),
             lock_model: Some(false),
             locked_model: None,
             auto_refresh: Some(true),

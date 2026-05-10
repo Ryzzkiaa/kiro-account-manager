@@ -1,8 +1,8 @@
-// 分组与标签 API 调用
+// Group and Tag API calls
 import { invoke } from '@tauri-apps/api/core'
 
 // ============================================================
-// 分组操作
+// Group operations
 // ============================================================
 
 export async function getGroups() {
@@ -26,7 +26,7 @@ export async function reorderGroups(ids) {
 }
 
 // ============================================================
-// 标签操作
+// Tag operations
 // ============================================================
 
 export async function getTags() {
@@ -46,7 +46,7 @@ export async function deleteTag(id) {
 }
 
 // ============================================================
-// 账号分组/标签关联
+// Account group/tag linking
 // ============================================================
 
 export async function setAccountGroup(accountId, groupId = null) {
@@ -65,7 +65,7 @@ export async function setAccountTags(accountId, tagIds) {
   return await invoke('set_account_tags', { accountId, tagIds })
 }
 
-// 批量移除账号的指定标签
+// Bulk-remove specified tags from an account
 export async function removeAccountTags(accountId, tagIds) {
   return await invoke('remove_account_tags', { accountId, tagIds })
 }

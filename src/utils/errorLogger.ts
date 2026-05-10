@@ -1,10 +1,10 @@
 import { showError } from './toast'
 
 /**
- * 统一错误日志与用户提示
- * @param {string} context 业务上下文，如“加载 MCP 配置失败”
- * @param {unknown} error 原始错误对象
- * @param {{ userMessage?: string }} options 可选用户提示
+ * Unified error logging and user notification.
+ * @param {string} context Business context, e.g. "Failed to load MCP config"
+ * @param {unknown} error The original error object
+ * @param {{ userMessage?: string }} options Optional user-facing message
  */
 export function handleUiError(context, error, options: any = {}) {
   const message = error instanceof Error ? error.message : String(error)

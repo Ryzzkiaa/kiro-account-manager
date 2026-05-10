@@ -6,32 +6,32 @@ import { isUnavailableStatus } from '../utils/accountStatus'
 import { Account } from '../types/account'
 import { AppSettings } from '../contexts/AppSettingsContext'
 
-// 常量
-const DEFAULT_REFRESH_INTERVAL = 10 // 分钟
+// Constants
+const DEFAULT_REFRESH_INTERVAL = 10 // minutes
 
 /**
- * 自动同步账号数据的 Hook
- * 定时调用 sync_account 同步配额数据，后端会自动刷新过期 Token
+ * Hook that automatically syncs account data.
+ * Periodically calls sync_account to refresh quotas; the backend auto-refreshes expired tokens.
  */
 export function useAutoRefresh(appSettings: AppSettings | null, settingsLoading: boolean) {
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
   const appSettingsRef = useRef<AppSettings | null>(appSettings)
 
-  // 同步 appSettings 到 ref
+  // Sync appSettings into the ref
   useEffect(() => {
     appSettingsRef.current = appSettings
   }, [appSettings])
 
-  // 同步所有账号数据（包含配额和 Token 刷新）
+  // Sync all account data (covers quota and token refresh)
   const syncAllAccounts = async () => {
     try {
       const accounts = await invoke<Account[]>('get_accounts')
       if (!accounts?.length) return
 
-      // 只跳过封禁和封顶的账号，失效/过期的账号需要刷新 Token
+      // Only skip banned and capped accounts; invalid/expired accounts still need a token refresh
       const validAccounts = accounts.filter(acc => {
         const status = acc.status?.toLowerCase() || ''
-        // 跳过封禁和封顶状态
+        // Skip banned and capped statuses
         return status !== 'banned' && status !== '封禁' && status !== '已封禁' && 
                status !== 'capped' && status !== '封顶'
       })
@@ -41,23 +41,23 @@ export function useAutoRefresh(appSettings: AppSettings | null, settingsLoading:
 
       const concurrency = getConcurrency(validAccounts.length)
 
-      // 统计网络错误数量，避免频繁弹窗
+      // Track network error count to avoid spamming dialogs
       let networkErrorCount = 0
 
-      // 构建任务列表（同步数据，包含刷新 Token）
+      // Build the task list (sync data, including token refresh)
       const tasks = validAccounts.map((account) => async () => {
         try {
           await invoke('sync_account', { id: account.id })
         } catch (e) {
           const errorMsg = String(e)
           if (errorMsg.includes('BANNED')) {
-            // 发送封禁事件，让前端弹窗通知
+            // Emit banned event so the UI can notify
             emit('account-banned', { email: account.email, id: account.id })
           } else if (errorMsg.includes('AUTH_ERROR')) {
-            // AUTH_ERROR: 静默处理，不弹窗（账号已自动标记为 invalid）
-            console.log(`[AutoRefresh] 账号 ${account.email} Token 已失效，已自动标记`)
+            // AUTH_ERROR: handle silently, no dialog (account is auto-marked invalid)
+            console.log(`[AutoRefresh] Token for account ${account.email} is invalid; marked automatically`)
           } else if (errorMsg.includes('invalid')) {
-            // 其他 invalid 错误才弹窗
+            // Show a dialog only for other invalid errors
             emit('account-token-invalid', { email: account.email, id: account.id })
           } else if (errorMsg.includes('request failed') || errorMsg.includes('network') || errorMsg.includes('timeout') || errorMsg.includes('connection')) {
             networkErrorCount++
@@ -65,36 +65,36 @@ export function useAutoRefresh(appSettings: AppSettings | null, settingsLoading:
         }
       })
 
-      // 分批执行
+      // Run in batches
       await runWithConcurrency(tasks, concurrency)
 
-      // 如果有网络错误，只弹一次窗
+      // If there were network errors, show only one dialog
       if (networkErrorCount > 0) {
         emit('sync-network-error', { count: networkErrorCount, total: validAccounts.length })
       }
 
       emit('accounts-updated')
     } catch (e) {
-      // 静默处理
+      // Handle silently
     }
   }
 
-  // 定时同步检查
+  // Periodic sync check
   const checkAndSyncAccounts = async () => {
     const settings = appSettingsRef.current
     if (!settings || settings.autoRefresh === false) return
     await syncAllAccounts()
   }
 
-  // 启动定时器
+  // Start the timer
   const startAutoRefreshTimer = () => {
-    // 先清理旧定时器，防止重复创建
+    // Clear any existing timer to avoid duplicates
     if (refreshTimerRef.current) {
       clearInterval(refreshTimerRef.current)
       refreshTimerRef.current = null
     }
 
-    // 启动时同步所有账号数据
+    // Sync all accounts on startup
     syncAllAccounts()
 
     const settings = appSettingsRef.current
@@ -104,7 +104,7 @@ export function useAutoRefresh(appSettings: AppSettings | null, settingsLoading:
     refreshTimerRef.current = setInterval(checkAndSyncAccounts, intervalMs)
   }
 
-  // 设置加载完成后启动定时器
+  // Start the timer once settings have loaded
   useEffect(() => {
     if (settingsLoading) return
 

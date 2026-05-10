@@ -11,16 +11,16 @@ interface PrivacyContextValue {
 const PrivacyContext = createContext<PrivacyContextValue | null>(null)
 
 export function PrivacyProvider({ children }: { children: ReactNode }) {
-  const [privacyMode, setPrivacyModeState] = useState(true) // 默认开启隐私模式
+  const [privacyMode, setPrivacyModeState] = useState(true) // Privacy mode enabled by default
 
-  // 从后端加载设置
+  // Load settings from the backend
   useEffect(() => {
     invoke<any>('get_app_settings').then(settings => {
-      setPrivacyModeState(settings?.privacyMode ?? true) // 默认 true
+      setPrivacyModeState(settings?.privacyMode ?? true) // Default true
     }).catch(() => {})
   }, [])
 
-  // 保存设置到后端
+  // Save settings to the backend
   const setPrivacyMode = useCallback(async (enabled: boolean) => {
     setPrivacyModeState(enabled)
     try {
@@ -30,13 +30,13 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // 邮箱脱敏: user12345@example.com -> us***45@***.com
+  // Mask email: user12345@example.com -> us***45@***.com
   const maskEmail = useCallback((email: string) => {
     if (!privacyMode || !email) return email
     const [local, domain] = email.split('@')
     if (!domain) return email
 
-    // 本地部分脱敏
+    // Mask local part
     let maskedLocal
     if (local.length <= 2) {
       maskedLocal = '*'.repeat(local.length)
@@ -46,7 +46,7 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
       maskedLocal = local.slice(0, 2) + '***' + local.slice(-2)
     }
 
-    // 域名部分脱敏
+    // Mask domain part
     const domainParts = domain.split('.')
     const tld = domainParts[domainParts.length - 1]
     const maskedDomain = '***.' + tld
@@ -54,7 +54,7 @@ export function PrivacyProvider({ children }: { children: ReactNode }) {
     return `${maskedLocal}@${maskedDomain}`
   }, [privacyMode])
 
-  // 昵称/标签脱敏: MyNickname -> My***me
+  // Mask nickname/label: MyNickname -> My***me
   const maskNickname = useCallback((name: string) => {
     if (!privacyMode || !name) return name
     if (name.length <= 2) return '*'.repeat(name.length)

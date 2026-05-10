@@ -53,22 +53,22 @@ interface GatewayObservabilityProps {
 function GatewayErrorHistoryCard({ errorHistory }: { errorHistory: ErrorHistoryItem[] }) {
   const entries = errorHistory.length
     ? errorHistory
-    : [{ message: '暂无流式错误', firstSeenAt: '-', lastSeenAt: '-', count: 1 }]
+    : [{ message: 'No streaming errors yet', firstSeenAt: '-', lastSeenAt: '-', count: 1 }]
 
   return (
-    <GatewayCodeCard title="流式 / 上游错误明细">
+    <GatewayCodeCard title="Streaming / Upstream Error Details">
       <div className="flex flex-col gap-1.5 mt-2">
         {entries.map((item, idx) => (
           <GatewaySubCard key={`${item.message}-${idx}`}>
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={14} />
-                <div className="text-sm font-semibold">错误命中 {item.count} 次</div>
+                <div className="text-sm font-semibold">Error hit {item.count} time(s)</div>
               </div>
               <Badge variant="secondary">{item.lastSeenAt}</Badge>
             </div>
             <pre className="text-xs bg-muted p-3 rounded-md overflow-x-auto whitespace-pre-wrap break-words">
-              {`首次: ${item.firstSeenAt}\n最近: ${item.lastSeenAt}\n次数: ${item.count}\n${item.message}`}
+              {`First: ${item.firstSeenAt}\nLatest: ${item.lastSeenAt}\nCount: ${item.count}\n${item.message}`}
             </pre>
           </GatewaySubCard>
         ))}
@@ -106,16 +106,16 @@ function GatewayObservability({
   // Local state for immediate input feedback
   const [searchInput, setSearchInput] = useState(requestLogQuery)
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
-  // 最近请求明细展开/收起状态
+  // Expanded/collapsed state of the recent request details
   const [isRequestDetailExpanded, setIsRequestDetailExpanded] = useState(true)
 
-  // Debounced search handler - 修复内存泄漏问题
+  // Debounced search handler - fixes memory leak
   const debouncedSetQuery = useCallback((value: string) => {
-    // 清除之前的 timeout
+    // Clear previous timeout
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current)
     }
-    // 设置新的 timeout
+    // Set a new timeout
     timeoutRef.current = setTimeout(() => {
       setRequestLogQuery(value)
       timeoutRef.current = null
@@ -129,7 +129,7 @@ function GatewayObservability({
     debouncedSetQuery(value)
   }, [debouncedSetQuery])
 
-  // 组件卸载时清理 timeout
+  // Clean up timeout on unmount
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
@@ -146,61 +146,61 @@ function GatewayObservability({
             <GatewaySectionHeader
               colors={colors}
               icon={Shield}
-              title="观测总览"
+              title="Observability Overview"
               actions={(
                 <div className="flex items-center gap-2">
                   <Badge variant="default" className="flex items-center gap-1">
                     <Radio size={12} />
-                    {`账号池 ${effectiveConfig.strategy}`}
+                    {`Account pool ${effectiveConfig.strategy}`}
                   </Badge>
-                  <Badge variant={effectiveConfig.localOnly ? 'default' : 'secondary'}>{effectiveConfig.localOnly ? '仅本机' : '允许远程'}</Badge>
-                  <Badge variant={status.running ? 'default' : 'destructive'}>{status.running ? '运行中' : '已停止'}</Badge>
+                  <Badge variant={effectiveConfig.localOnly ? 'default' : 'secondary'}>{effectiveConfig.localOnly ? 'Local only' : 'Remote allowed'}</Badge>
+                  <Badge variant={status.running ? 'default' : 'destructive'}>{status.running ? 'Running' : 'Stopped'}</Badge>
                   <Button variant="outline" size="sm" onClick={handleRefresh} disabled={loading}>
                     <RefreshCw size={14} className={`mr-1 ${loading ? 'animate-spin' : ''}`} />
-                    刷新状态
+                    Refresh Status
                   </Button>
                   <Button variant="outline" size="sm" onClick={handleClearErrors} disabled={!errorHistory.length}>
-                    清空错误
+                    Clear Errors
                   </Button>
                 </div>
               )}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <GatewayStatCard colors={colors} label="监听地址" value={statusSummary.listen} />
-              <GatewayStatCard colors={colors} label="请求计数" value={statusSummary.requests} />
-              <GatewayStatCard colors={colors} label="路由策略" value={statusSummary.routing} />
-              <GatewayStatCard colors={colors} label="暴露范围" value={statusSummary.exposure} />
-              <GatewayStatCard colors={colors} label="Region / 日志级别" value={`${statusSummary.region} / ${statusSummary.logLevel}`} />
-              <GatewayStatCard colors={colors} label="最后同步" value={statusSummary.sync} />
+              <GatewayStatCard colors={colors} label="Listen Address" value={statusSummary.listen} />
+              <GatewayStatCard colors={colors} label="Request Count" value={statusSummary.requests} />
+              <GatewayStatCard colors={colors} label="Routing Strategy" value={statusSummary.routing} />
+              <GatewayStatCard colors={colors} label="Exposure" value={statusSummary.exposure} />
+              <GatewayStatCard colors={colors} label="Region / Log Level" value={`${statusSummary.region} / ${statusSummary.logLevel}`} />
+              <GatewayStatCard colors={colors} label="Last Sync" value={statusSummary.sync} />
             </div>
 
             <Alert>
-              <AlertTitle>运行摘要</AlertTitle>
+              <AlertTitle>Runtime Summary</AlertTitle>
               <AlertDescription>
-                {`错误历史 ${statusSummary.errorCount}，当前${status.running ? '已启动' : '未启动'}，${hasUnsavedChanges ? '页面存在未保存变更。' : '页面配置已与已保存状态同步。'}`}
+                {`Error history ${statusSummary.errorCount}, currently ${status.running ? 'running' : 'stopped'}, ${hasUnsavedChanges ? 'page has unsaved changes.' : 'page config is in sync with saved state.'}`}
               </AlertDescription>
             </Alert>
 
-            {/* Prompt Caching 统计 */}
+            {/* Prompt Caching stats */}
             {requestLogSummary.requestsWithCache > 0 && (
               <GatewaySubCard>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="text-sm font-semibold">Prompt Caching</div>
-                    <Badge variant="default" className="text-xs">节省 {requestLogSummary.costSavings}%</Badge>
+                    <Badge variant="default" className="text-xs">Saved {requestLogSummary.costSavings}%</Badge>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
                     <div className="flex items-center gap-1">
-                      <span className="text-muted-foreground">命中率</span>
+                      <span className="text-muted-foreground">Hit rate</span>
                       <span className="font-semibold">{requestLogSummary.cacheHitRate}%</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-muted-foreground">读</span>
+                      <span className="text-muted-foreground">Read</span>
                       <span className="font-semibold text-green-600">{requestLogSummary.totalCacheReadTokens.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <span className="text-muted-foreground">写</span>
+                      <span className="text-muted-foreground">Write</span>
                       <span className="font-semibold">{requestLogSummary.totalCacheCreationTokens.toLocaleString()}</span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -215,13 +215,13 @@ function GatewayObservability({
             <GatewaySubCard>
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center">
-                  <div className="text-sm font-semibold">运维建议</div>
+                  <div className="text-sm font-semibold">Ops Advice</div>
                   <Badge variant={filteredRequestLogSummary.errors ? 'secondary' : 'default'}>
-                    {filteredRequestLogSummary.errors ? '优先看错误明细' : '优先看请求趋势'}
+                    {filteredRequestLogSummary.errors ? 'Check error details first' : 'Check request trends first'}
                   </Badge>
                 </div>
                 <div className={`text-sm text-muted-foreground`}>
-                  先看顶部指标判断是否是整体异常，再结合错误聚合确认是鉴权、限流、上游返回还是流式中断；最后下钻到最近请求明细核对状态码、模型、Region、上游来源与错误信息。
+                  Start with the top-level metrics to determine if the anomaly is widespread. Then use error aggregation to identify whether it's an auth issue, rate limit, upstream response, or a streaming interruption. Finally drill down into the recent request details to verify status codes, model, region, upstream source, and error messages.
                 </div>
               </div>
             </GatewaySubCard>
@@ -232,21 +232,21 @@ function GatewayObservability({
           <div className="flex flex-col gap-3">
             <GatewaySectionHeader
               colors={colors}
-              title="运维与排障"
+              title="Ops & Troubleshooting"
               badge={<Badge variant={errorHistory.length ? 'secondary' : 'default'}>{integrationSummary.errorDigest}</Badge>}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <GatewayStatCard colors={colors} label="日志状态" value={integrationSummary.logDirState} />
-              <GatewayStatCard colors={colors} label="错误摘要" value={integrationSummary.errorDigest} />
+              <GatewayStatCard colors={colors} label="Log Status" value={integrationSummary.logDirState} />
+              <GatewayStatCard colors={colors} label="Error Summary" value={integrationSummary.errorDigest} />
             </div>
 
             <GatewayPathCard
-              value={logDir || '尚未获取'}
+              value={logDir || 'Not retrieved yet'}
               actions={(
                 <Button variant="outline" onClick={handleOpenLogDir}>
                   <FolderOpen size={16} className="mr-1" />
-                  打开日志目录
+                  Open Log Directory
                 </Button>
               )}
             />
@@ -262,7 +262,7 @@ function GatewayObservability({
             <GatewaySectionHeader
               colors={colors}
               icon={Activity}
-              title="请求日志"
+              title="Request Log"
               actions={(
                 <div className="flex items-center gap-2">
                   <Badge variant="default">gateway-request-log.jsonl</Badge>
@@ -273,7 +273,7 @@ function GatewayObservability({
                     disabled={requestLogsLoading}
                   >
                     <RefreshCw size={14} className={`mr-1 ${requestLogsLoading ? 'animate-spin' : ''}`} />
-                    刷新日志
+                    Refresh Logs
                   </Button>
                   <Button
                     variant="outline"
@@ -281,7 +281,7 @@ function GatewayObservability({
                     onClick={handleClearRequestLogs}
                     disabled={requestLogsLoading || !requestLogs.length}
                   >
-                    清空日志
+                    Clear Logs
                   </Button>
                   <Button
                     variant="outline"
@@ -289,38 +289,38 @@ function GatewayObservability({
                     onClick={handleOpenLogDir}
                   >
                     <FolderOpen size={14} className="mr-1" />
-                    打开目录
+                    Open Directory
                   </Button>
                 </div>
               )}
             />
 
             <div className={`text-sm text-muted-foreground`}>
-              这里展示最近 120 条反代请求记录，按时间倒序读取本地 JSONL 文件。最后同步时间：{lastRequestLogsSyncAt}
+              Shows the last 120 proxy requests, read from the local JSONL file in reverse time order. Last sync: {lastRequestLogsSyncAt}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-3">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="outcome-filter">结果过滤</Label>
+                <Label htmlFor="outcome-filter">Result Filter</Label>
                 <Select value={requestLogOutcome} onValueChange={(value) => setRequestLogOutcome(value || 'all')}>
                   <SelectTrigger id="outcome-filter">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">全部结果</SelectItem>
-                    <SelectItem value="success">仅成功</SelectItem>
-                    <SelectItem value="stream">仅流式</SelectItem>
-                    <SelectItem value="error">仅错误</SelectItem>
+                    <SelectItem value="all">All Results</SelectItem>
+                    <SelectItem value="success">Success Only</SelectItem>
+                    <SelectItem value="stream">Streaming Only</SelectItem>
+                    <SelectItem value="error">Errors Only</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="query-search">关键词搜索</Label>
+                <Label htmlFor="query-search">Keyword Search</Label>
                 <div className="relative">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="query-search"
-                    placeholder="搜索模型、端点、IP、错误、上游来源或 Region"
+                    placeholder="Search by model, endpoint, IP, error, upstream source, or Region"
                     value={searchInput}
                     onChange={handleSearchChange}
                     className="pl-9"
@@ -330,21 +330,21 @@ function GatewayObservability({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              <GatewayStatCard colors={colors} label="显示中 / 总记录" value={`${filteredRequestLogSummary.total} / ${requestLogSummary.total}`} />
-              <GatewayStatCard colors={colors} label="成功 / 流式" value={`${filteredRequestLogSummary.success} / ${filteredRequestLogSummary.streaming}`} />
-              <GatewayStatCard colors={colors} label="错误数" value={filteredRequestLogSummary.errors} />
-              <GatewayStatCard colors={colors} label="最新记录 / 最长耗时" value={filteredRequestLogSummary.latestOccurredAt} detail={filteredRequestLogSummary.maxDurationLabel} />
+              <GatewayStatCard colors={colors} label="Shown / Total" value={`${filteredRequestLogSummary.total} / ${requestLogSummary.total}`} />
+              <GatewayStatCard colors={colors} label="Success / Streaming" value={`${filteredRequestLogSummary.success} / ${filteredRequestLogSummary.streaming}`} />
+              <GatewayStatCard colors={colors} label="Error Count" value={filteredRequestLogSummary.errors} />
+              <GatewayStatCard colors={colors} label="Latest / Longest Duration" value={filteredRequestLogSummary.latestOccurredAt} detail={filteredRequestLogSummary.maxDurationLabel} />
             </div>
 
-            <GatewayPathCard value={logDir || '尚未获取'} />
+            <GatewayPathCard value={logDir || 'Not retrieved yet'} />
 
-            {/* 请求明细表格 */}
+            {/* Request detail table */}
             <div className="flex flex-col gap-3 pt-2">
               <div className="flex justify-between items-center">
-                <div className="text-sm font-semibold">请求明细</div>
+                <div className="text-sm font-semibold">Request Details</div>
                 <div className="flex items-center gap-2">
                   <Badge variant={filteredRequestLogSummary.errors ? 'destructive' : 'default'}>
-                    {filteredRequestLogSummary.errors ? `${filteredRequestLogSummary.errors} 条错误` : '无错误记录'}
+                    {filteredRequestLogSummary.errors ? `${filteredRequestLogSummary.errors} error(s)` : 'No errors'}
                   </Badge>
                   <Button
                     variant="ghost"
@@ -361,11 +361,11 @@ function GatewayObservability({
                 <>
                   {!filteredRequestLogs.length ? (
                     <Alert>
-                      <AlertTitle>暂无请求日志</AlertTitle>
+                      <AlertTitle>No request logs</AlertTitle>
                       <AlertDescription>
                         {requestLogs.length
-                          ? '当前筛选条件下没有匹配结果，请调整结果过滤或搜索关键词。'
-                          : '当前还没有反代请求写入本地日志文件。启动反代并发起请求后,这里会显示最新记录。'}
+                          ? 'No matches for the current filters. Adjust the result filter or search keyword.'
+                          : 'No proxy requests have been written to the local log file yet. Start the proxy and send a request; the latest records will appear here.'}
                       </AlertDescription>
                     </Alert>
                   ) : (
@@ -379,51 +379,51 @@ function GatewayObservability({
 
         <GatewaySurfaceCard colors={colors}>
           <div className="flex flex-col gap-5">
-            {/* 标题区域 */}
+            {/* Header area */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-1 h-5 bg-primary rounded-full"></div>
                 <Radio size={18} className="text-primary" />
-                <div className="text-base font-semibold text-foreground">统计视图</div>
+                <div className="text-base font-semibold text-foreground">Statistics View</div>
               </div>
               <Badge variant={requestMetrics.errorRateLabel === '0%' ? 'default' : 'secondary'} className="text-xs">
-                成功率 {requestMetrics.successRateLabel} / 错误率 {requestMetrics.errorRateLabel}
+                Success {requestMetrics.successRateLabel} / Error {requestMetrics.errorRateLabel}
               </Badge>
             </div>
 
-            {/* 关键指标 */}
+            {/* Key metrics */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="border rounded-lg p-4 bg-gradient-to-br from-muted/30 to-muted/10 hover:shadow-sm transition-shadow">
-                <div className="text-xs text-muted-foreground mb-1.5">平均耗时</div>
+                <div className="text-xs text-muted-foreground mb-1.5">Avg Duration</div>
                 <div className="text-xl font-bold text-foreground">{requestMetrics.avgDurationLabel}</div>
               </div>
               <div className="border rounded-lg p-4 bg-gradient-to-br from-muted/30 to-muted/10 hover:shadow-sm transition-shadow">
-                <div className="text-xs text-muted-foreground mb-1.5">模型数</div>
+                <div className="text-xs text-muted-foreground mb-1.5">Models</div>
                 <div className="text-xl font-bold text-foreground">{requestMetrics.uniqueModels}</div>
               </div>
               <div className="border rounded-lg p-4 bg-gradient-to-br from-muted/30 to-muted/10 hover:shadow-sm transition-shadow">
-                <div className="text-xs text-muted-foreground mb-1.5">上游来源数</div>
+                <div className="text-xs text-muted-foreground mb-1.5">Upstream Sources</div>
                 <div className="text-xl font-bold text-foreground">{requestMetrics.uniqueUpstreams}</div>
               </div>
               <div className="border rounded-lg p-4 bg-gradient-to-br from-muted/30 to-muted/10 hover:shadow-sm transition-shadow">
-                <div className="text-xs text-muted-foreground mb-1.5">统计样本</div>
+                <div className="text-xs text-muted-foreground mb-1.5">Samples</div>
                 <div className="text-xl font-bold text-foreground">{requestMetrics.total}</div>
               </div>
             </div>
 
-            {/* 统计可视化 */}
+            {/* Statistics visualizations */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {/* 热门模型 */}
+              {/* Top Models */}
               <div className="border rounded-lg overflow-hidden bg-card hover:shadow-sm transition-shadow">
                 <div className="bg-muted/50 px-4 py-3 border-b">
                   <div className="text-sm font-semibold flex items-center gap-2">
                     <div className="w-1 h-4 bg-primary rounded-full"></div>
-                    热门模型
+                    Top Models
                   </div>
                 </div>
                 <div className="p-5">
                   {requestMetrics.topModels.length === 0 ? (
-                    <div className="text-center py-6 text-muted-foreground text-sm">暂无统计</div>
+                    <div className="text-center py-6 text-muted-foreground text-sm">No data</div>
                   ) : (
                     <div className="space-y-3">
                       {requestMetrics.topModels.map((item: any, idx: number) => (
@@ -434,17 +434,17 @@ function GatewayObservability({
                 </div>
               </div>
 
-              {/* 热门上游来源 */}
+              {/* Top Upstream Sources */}
               <div className="border rounded-lg overflow-hidden bg-card hover:shadow-sm transition-shadow">
                 <div className="bg-muted/50 px-4 py-3 border-b">
                   <div className="text-sm font-semibold flex items-center gap-2">
                     <div className="w-1 h-4 bg-primary rounded-full"></div>
-                    热门上游来源
+                    Top Upstream Sources
                   </div>
                 </div>
                 <div className="p-5">
                   {requestMetrics.topUpstreams.length === 0 ? (
-                    <div className="text-center py-6 text-muted-foreground text-sm">暂无统计</div>
+                    <div className="text-center py-6 text-muted-foreground text-sm">No data</div>
                   ) : (
                     <div className="space-y-3">
                       {requestMetrics.topUpstreams.map((item: any, idx: number) => (
@@ -455,17 +455,17 @@ function GatewayObservability({
                 </div>
               </div>
 
-              {/* 状态码分布 */}
+              {/* Status code distribution */}
               <div className="border rounded-lg overflow-hidden bg-card hover:shadow-sm transition-shadow">
                 <div className="bg-muted/50 px-4 py-3 border-b">
                   <div className="text-sm font-semibold flex items-center gap-2">
                     <div className="w-1 h-4 bg-primary rounded-full"></div>
-                    状态码分布
+                    Status Code Distribution
                   </div>
                 </div>
                 <div className="p-5">
                   {requestMetrics.topStatuses.length === 0 ? (
-                    <div className="text-center py-6 text-muted-foreground text-sm">暂无统计</div>
+                    <div className="text-center py-6 text-muted-foreground text-sm">No data</div>
                   ) : (
                     <div className="space-y-3">
                       {requestMetrics.topStatuses.map((item: any, idx: number) => {
@@ -488,23 +488,23 @@ function GatewayObservability({
                 </div>
               </div>
 
-              {/* 端点 & Region */}
+              {/* Endpoints & Region */}
               <div className="border rounded-lg overflow-hidden bg-card hover:shadow-sm transition-shadow">
                 <div className="bg-muted/50 px-4 py-3 border-b">
                   <div className="text-sm font-semibold flex items-center gap-2">
                     <div className="w-1 h-4 bg-primary rounded-full"></div>
-                    端点 & Region
+                    Endpoints & Region
                   </div>
                 </div>
                 <div className="p-5 space-y-5">
-                  {/* 端点 */}
+                  {/* Endpoints */}
                   <div>
                     <div className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                       <div className="w-0.5 h-3 bg-muted-foreground/50 rounded-full"></div>
-                      端点
+                      Endpoints
                     </div>
                     {requestMetrics.topEndpoints.length === 0 ? (
-                      <div className="text-center py-4 text-muted-foreground text-xs">暂无统计</div>
+                      <div className="text-center py-4 text-muted-foreground text-xs">No data</div>
                     ) : (
                       <div className="space-y-3">
                         {requestMetrics.topEndpoints.map((item: any, idx: number) => (
@@ -520,7 +520,7 @@ function GatewayObservability({
                       Region
                     </div>
                     {requestMetrics.topRegions.length === 0 ? (
-                      <div className="text-center py-4 text-muted-foreground text-xs">暂无统计</div>
+                      <div className="text-center py-4 text-muted-foreground text-xs">No data</div>
                     ) : (
                       <div className="space-y-3">
                         {requestMetrics.topRegions.map((item: any, idx: number) => (
@@ -539,7 +539,7 @@ function GatewayObservability({
   )
 }
 
-// 提取行渲染组件，使用 React.memo 优化
+// Extracted row rendering component, memoized for performance
 const RequestLogTableRow = React.memo(({
   item,
   virtualRow,
@@ -598,7 +598,7 @@ const RequestLogTableRow = React.memo(({
       </div>
       <div className="flex-shrink-0 w-[160px] p-3">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium">{item.model || '未记录'}</span>
+          <span className="text-xs font-medium">{item.model || 'Not recorded'}</span>
           <span className="text-xs text-muted-foreground">{item.region || '-'}</span>
         </div>
       </div>
@@ -608,7 +608,7 @@ const RequestLogTableRow = React.memo(({
             <span className="text-xs font-mono">{item.inputTokens.toLocaleString()} → {item.outputTokens.toLocaleString()}</span>
             {item.hasCache && (
               <span className="text-xs text-green-600">
-                ⚡ {item.cacheReadTokens > 0 ? `读${item.cacheReadTokens.toLocaleString()}` : ''}{item.cacheReadTokens > 0 && item.cacheCreationTokens > 0 ? ' ' : ''}{item.cacheCreationTokens > 0 ? `写${item.cacheCreationTokens.toLocaleString()}` : ''}
+                ⚡ {item.cacheReadTokens > 0 ? `R ${item.cacheReadTokens.toLocaleString()}` : ''}{item.cacheReadTokens > 0 && item.cacheCreationTokens > 0 ? ' ' : ''}{item.cacheCreationTokens > 0 ? `W ${item.cacheCreationTokens.toLocaleString()}` : ''}
               </span>
             )}
           </div>
@@ -619,7 +619,7 @@ const RequestLogTableRow = React.memo(({
       <div className="flex-shrink-0 w-[180px] p-3">
         <span className="text-xs">
           {(() => {
-            const source = item.upstreamSource || '未解析'
+            const source = item.upstreamSource || 'Unresolved'
             const parts = source.split(':')
             return parts.length > 1 ? parts[parts.length - 1] : source
           })()}
@@ -638,12 +638,12 @@ const RequestLogTableRow = React.memo(({
       </div>
       </div>
 
-      {/* 展开的详情区域 */}
+      {/* Expanded details area */}
       {isExpanded && hasDetails && (
         <div className="px-3 pb-3 border-t bg-muted/10">
           {item.error && (
             <div className="mt-2">
-              <div className="text-xs text-red-600 font-semibold mb-1">错误信息</div>
+              <div className="text-xs text-red-600 font-semibold mb-1">Error Details</div>
               <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words">
                 {item.error}
               </pre>
@@ -653,7 +653,7 @@ const RequestLogTableRow = React.memo(({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 mt-2">
               {item.requestBody && (
                 <div>
-                  <div className="text-xs font-semibold mb-1">请求体</div>
+                  <div className="text-xs font-semibold mb-1">Request Body</div>
                   <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
                     {item.requestBody}
                   </pre>
@@ -661,7 +661,7 @@ const RequestLogTableRow = React.memo(({
               )}
               {item.responseBody && (
                 <div>
-                  <div className="text-xs font-semibold mb-1">响应体</div>
+                  <div className="text-xs font-semibold mb-1">Response Body</div>
                   <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
                     {item.responseBody}
                   </pre>
@@ -686,7 +686,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
   })
   const [containerHeight, setContainerHeight] = useState(600)
 
-  // 响应式高度调整
+  // Responsive height adjustment
   useEffect(() => {
     const handleResize = () => {
       const availableHeight = window.innerHeight - 500
@@ -698,7 +698,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // 预计算行数据，避免在渲染时重复计算
+  // Pre-compute row data to avoid recomputation on every render
   const processedLogs = useMemo<ProcessedRequestLog[]>(() => {
     let logs = filteredRequestLogs.map(item => {
       const inputTokens = item.inputTokens || 0
@@ -717,7 +717,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
       }
     })
 
-    // 应用排序
+    // Apply sorting
     if (sortConfig.key) {
       logs.sort((a, b) => {
         const aVal = a[sortConfig.key!]
@@ -733,7 +733,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     return logs
   }, [filteredRequestLogs, sortConfig])
 
-  // 切换排序
+  // Toggle sorting
   const handleSort = useCallback((key: keyof RequestLog) => {
     setSortConfig(prev => ({
       key,
@@ -741,7 +741,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     }))
   }, [])
 
-  // 切换行展开状态
+  // Toggle row expanded state
   const toggleRow = useCallback((index: number) => {
     setExpandedRows(prev => {
       const newSet = new Set(prev)
@@ -754,7 +754,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     })
   }, [])
 
-  // 动态行高估算（考虑展开状态）
+  // Dynamic row height estimation (considers expanded state)
   const estimateSize = useCallback((index: number) => {
     const item = processedLogs[index]
     if (!item) return 80
@@ -762,12 +762,12 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     const isExpanded = expandedRows.has(index)
     const hasDetails = !!(item.error || item.requestBody || item.responseBody)
 
-    // 基础高度
+    // Base height
     let baseHeight = 80
     if (item.error) baseHeight = 100
     else if (item.stream) baseHeight = 90
 
-    // 展开状态额外高度
+    // Extra height for expanded state
     if (isExpanded && hasDetails) {
       let expandedHeight = 100
       if (item.error) expandedHeight += 80
@@ -785,7 +785,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     overscan: 5,
   })
 
-  // 筛选后自动滚动到顶部
+  // Auto-scroll to top after filtering
   useEffect(() => {
     if (rowVirtualizer && processedLogs.length > 0) {
       rowVirtualizer.scrollToIndex(0, { align: 'start' })
@@ -801,7 +801,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
     <div className="border rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <div className="min-w-[1200px]">
-          {/* 表头 */}
+          {/* Table header */}
           <div className="bg-muted/50 border-b">
             <div className="flex text-sm">
               <div className="flex-shrink-0 w-[80px] p-3 font-semibold">#</div>
@@ -809,34 +809,34 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
                 className="flex-shrink-0 w-[140px] p-3 font-semibold cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleSort('statusCode')}
               >
-                状态 {sortConfig.key === 'statusCode' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                Status {sortConfig.key === 'statusCode' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
               </div>
-              <div className="flex-shrink-0 w-[120px] p-3 font-semibold">端点</div>
+              <div className="flex-shrink-0 w-[120px] p-3 font-semibold">Endpoint</div>
               <div
                 className="flex-shrink-0 w-[160px] p-3 font-semibold cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleSort('model')}
               >
-                模型 {sortConfig.key === 'model' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                Model {sortConfig.key === 'model' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
               </div>
               <div className="flex-shrink-0 w-[160px] p-3 font-semibold">Tokens</div>
-              <div className="flex-shrink-0 w-[180px] p-3 font-semibold">账号</div>
+              <div className="flex-shrink-0 w-[180px] p-3 font-semibold">Account</div>
               <div
                 className="flex-shrink-0 w-[100px] p-3 font-semibold cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleSort('durationMs')}
               >
-                耗时 {sortConfig.key === 'durationMs' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                Duration {sortConfig.key === 'durationMs' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
               </div>
               <div
                 className="flex-shrink-0 w-[140px] p-3 font-semibold cursor-pointer hover:bg-muted/30 transition-colors"
                 onClick={() => handleSort('occurredAt')}
               >
-                时间 {sortConfig.key === 'occurredAt' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                Time {sortConfig.key === 'occurredAt' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
               </div>
-              <div className="flex-1 min-w-[120px] p-3 font-semibold">客户端</div>
+              <div className="flex-1 min-w-[120px] p-3 font-semibold">Client</div>
             </div>
           </div>
 
-          {/* 虚拟化表体 */}
+          {/* Virtualized table body */}
           <div
             ref={parentRef}
             className="overflow-auto"
@@ -863,12 +863,12 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
         </div>
       </div>
 
-      {/* 展开详情（可选） */}
+      {/* Expand details (optional) */}
       {hasDetailedLogs && (
         <div className="border-t bg-muted/20 p-3">
           <details>
             <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
-              查看详细日志（错误信息、请求/响应体）
+              View detailed logs (errors, request/response bodies)
             </summary>
             <div className="mt-3 space-y-3">
               {filteredRequestLogs.map((item, idx) => {
@@ -880,7 +880,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
                     </div>
                     {item.error && (
                       <div className="mb-2">
-                        <div className="text-xs text-red-600 font-semibold mb-1">错误信息</div>
+                        <div className="text-xs text-red-600 font-semibold mb-1">Error Details</div>
                         <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words">
                           {item.error}
                         </pre>
@@ -890,7 +890,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
                       <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                         {item.requestBody && (
                           <div>
-                            <div className="text-xs font-semibold mb-1">请求体</div>
+                            <div className="text-xs font-semibold mb-1">Request Body</div>
                             <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
                               {item.requestBody}
                             </pre>
@@ -898,7 +898,7 @@ function VirtualizedRequestLogTable({ filteredRequestLogs }: { filteredRequestLo
                         )}
                         {item.responseBody && (
                           <div>
-                            <div className="text-xs font-semibold mb-1">响应体</div>
+                            <div className="text-xs font-semibold mb-1">Response Body</div>
                             <pre className="text-xs bg-muted p-2 rounded overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
                               {item.responseBody}
                             </pre>

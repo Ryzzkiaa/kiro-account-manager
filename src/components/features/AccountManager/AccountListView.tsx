@@ -154,8 +154,8 @@ const ListRow = memo(function ListRow({
           </span>
         ) : '-'}
         {account.usageData?.usageBreakdownList?.[0]?.freeTrialInfo?.freeTrialExpiry && (
-          <span className="text-orange-500 ml-1" title="试用到期">
-            · {new Date(account.usageData.usageBreakdownList[0].freeTrialInfo.freeTrialExpiry * 1000).toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}
+          <span className="text-orange-500 ml-1" title={t('sort.trial')}>
+            · {new Date(account.usageData.usageBreakdownList[0].freeTrialInfo.freeTrialExpiry * 1000).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}
           </span>
         )}
       </div>

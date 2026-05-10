@@ -10,15 +10,15 @@ interface UseAppReturn {
     theme: string;
     resolvedTheme: string | undefined;
     setTheme: (theme: string) => void;
-    settings: any; // 暂定为 any，后续由 AppSettingsContext 深度推导
+    settings: any; // Left as any for now; derived deeper from AppSettingsContext later
     updateSettings: (updates: any) => Promise<any>;
     settingsLoading: boolean;
     dialog: any;
 }
 
 /**
- * 核心 Hook：整合全站最常用的工具
- * 为迁移 TS，增加了基础类型定义
+ * Core hook: bundles the most commonly used utilities across the app.
+ * Basic type definitions were added during the TS migration.
  */
 export function useApp() {
   const { t, i18n } = useTranslation()
@@ -27,21 +27,21 @@ export function useApp() {
   const { settings, updateSettings, loading: settingsLoading } = useAppSettings()
 
   return {
-    // 基础
+    // Basics
     t,
     i18n,
     
-    // 主题
+    // Theme
     theme: theme || 'dark',
     resolvedTheme,
     setTheme,
     
-    // 设置
+    // Settings
     settings,
     updateSettings,
     settingsLoading,
     
-    // 弹窗
+    // Dialog
     dialog
   }
 }

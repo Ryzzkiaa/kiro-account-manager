@@ -18,15 +18,15 @@ import { PrivacyProvider } from './contexts/PrivacyContext'
 import { routes, internalRoutes } from './routes'
 import { getMountedRouteIds, shouldPersistRoute } from './utils/routePersistence'
 
-// 构建路由映射
+// Build route map
 const routeMap = Object.fromEntries(routes.map(r => [r.id, r.component]))
 const allRoutes = { ...routeMap, ...internalRoutes }
 
-// 页面加载骨架屏
+// Page loading skeleton
 function PageLoading() {
   return (
     <div className="h-full flex items-center justify-center glass-main">
-      <div className="animate-pulse text-muted-foreground">加载中...</div>
+      <div className="animate-pulse text-muted-foreground">Loading...</div>
     </div>
   )
 }
@@ -43,7 +43,7 @@ function App() {
   const { settings: appSettings, loading: settingsLoading } = useAppSettings()
   const { showError, showInfo } = useDialog()
 
-  // 保存当前页面到 localStorage
+  // Save the current page to localStorage
   useEffect(() => {
     if (activeMenu && activeMenu !== 'callback') {
       localStorage.setItem('activeMenu', activeMenu)
@@ -54,7 +54,7 @@ function App() {
     setMountedRouteIds(prev => getMountedRouteIds(prev, activeMenu))
   }, [activeMenu])
 
-  // 使用抽离的 hooks
+  // Use the extracted hooks
   const { startAutoRefreshTimer } = useAutoRefresh(appSettings, settingsLoading)
   const { startAutoSwitchTimer } = useAutoSwitch(appSettings, settingsLoading)
   const { checkAndRestoreLockedModel } = useModelLock(appSettings, settingsLoading)
@@ -100,17 +100,17 @@ function App() {
 
       unlistenBanned = await listen<{ email: string }>('account-banned', (event) => {
         if (!mounted) return
-        showError('账号已封禁', `账号 ${event.payload.email} 已被封禁，无法继续使用`)
+        showError('Account Banned', `Account ${event.payload.email} has been banned and cannot be used`)
       })
 
       unlistenTokenInvalid = await listen<{ email: string }>('account-token-invalid', (event) => {
         if (!mounted) return
-        showInfo('Token 已失效', `账号 ${event.payload.email} 的 Token 已失效，请重新登录`)
+        showInfo('Token Expired', `Token for account ${event.payload.email} is invalid. Please log in again.`)
       })
 
       unlistenNetworkError = await listen<{ count: number, total: number }>('sync-network-error', (event) => {
         if (!mounted) return
-        showError('网络错误', `${event.payload.count}/${event.payload.total} 个账号同步失败，请检查网络连接`)
+        showError('Network Error', `${event.payload.count}/${event.payload.total} accounts failed to sync. Please check your network.`)
       })
     }
 

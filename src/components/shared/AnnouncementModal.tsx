@@ -3,10 +3,10 @@ import { AlertTriangle, ExternalLink, MessageCircle } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useApp } from '../../hooks/useApp'
 
-// 公告 API
+// Announcement API
 const ANNOUNCEMENT_API = 'https://kiro-website-six.vercel.app/api/announcement'
 
-// 固定链接
+// Fixed links
 const WEBSITE_URL = 'https://kiro-website-six.vercel.app'
 const GITHUB_URL = 'https://github.com/hj01857655/kiro-account-manager'
 const TUTORIAL_URL = 'https://xcn46cm1l4ir.feishu.cn/wiki/YfaAw3qnoixFJgkzTSmcgtPfntc'
@@ -31,36 +31,36 @@ export default function AnnouncementModal() {
   const fetchAnnouncement = async () => {
     try {
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 5000) // 5秒超时
-      
-      // 从公告 API 获取公告列表
+      const timeoutId = setTimeout(() => controller.abort(), 5000) // 5s timeout
+
+      // Fetch announcements from the announcement API
       const res = await fetch(ANNOUNCEMENT_API, {
         signal: controller.signal,
         cache: 'no-cache'
       })
-      
+
       clearTimeout(timeoutId)
-      
+
       if (!res.ok) {
         return
       }
-      
+
       const data = await res.json()
-      
-      // 获取第一个启用的公告
+
+      // Pick the first enabled announcement
       const announcement = data.announcements?.find(a => a.enabled)
-      
+
       if (!announcement) {
         return
       }
-      
-      // 检查是否已读过此公告
+
+      // Skip if already read
       const readAnnouncements = JSON.parse(localStorage.getItem('readAnnouncements') || '[]')
       if (readAnnouncements.includes(announcement.id)) {
         return
       }
-      
-      // 补充固定链接（如果公告中没有）
+
+      // Fall back to fixed links if absent
       setAnnouncement({
         ...announcement,
         websiteUrl: announcement.websiteUrl || WEBSITE_URL,
@@ -71,14 +71,14 @@ export default function AnnouncementModal() {
       })
       setShow(true)
     } catch (e) {
-      // 静默失败，不影响应用使用
-      console.error('[Announcement] 获取失败:', e)
+      // Fail silently; don't break the app
+      console.error('[Announcement] Fetch failed:', e)
     }
   }
 
   const handleClose = (dontRemind = false) => {
     if (dontRemind && announcement) {
-      // 保存已读状态
+      // Persist the read state
       const readAnnouncements = JSON.parse(localStorage.getItem('readAnnouncements') || '[]')
       if (!readAnnouncements.includes(announcement.id)) {
         readAnnouncements.push(announcement.id)
@@ -90,19 +90,19 @@ export default function AnnouncementModal() {
 
   if (!show) return null
 
-  // 普通公告需要有内容才显示
+  // Regular announcements need content to display
   if (!announcement) return null
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className={`relative w-[480px] max-w-[90vw] rounded-lg shadow-2xl border glass-card border-border overflow-hidden animate-fade-in-up`}>
-        {/* 顶部警告条 */}
+        {/* Top warning bar */}
         <div className="bg-gradient-to-r from-red-500 to-orange-500 px-6 py-4 flex items-center gap-3">
           <AlertTriangle size={24} className="text-white" />
           <span className="text-white font-bold text-lg">{announcement.title || t('announcement.title')}</span>
         </div>
 
-        {/* 内容 */}
+        {/* Content */}
         <div className="p-6" style={{ padding: 'var(--app-space-md)' }}>
           <div className={`text-base leading-relaxed text-foreground`}>
             {announcement.content?.map((text, i) => (
@@ -112,26 +112,26 @@ export default function AnnouncementModal() {
             ))}
           </div>
 
-          {/* 官方开源信息 */}
+          {/* Official / open-source info */}
           {(announcement.websiteUrl || announcement.officialUrl || announcement.qqGroup) && (
             <div className={`mt-5 p-4 rounded-xl bg-muted/30`}>
-              <p className={`text-sm font-medium mb-3 text-foreground`}>相关链接</p>
+              <p className={`text-sm font-medium mb-3 text-foreground`}>{t('announcement.relatedLinks')}</p>
               <div className="flex flex-wrap gap-2">
                 {announcement.websiteUrl && (
-                  <a 
+                  <a
                     href={announcement.websiteUrl}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm hover:opacity-90 transition"
                   >
                     <span>🌐</span>
-                    <span>官网</span>
+                    <span>{t('announcement.website')}</span>
                   </a>
                 )}
                 {announcement.officialUrl && (
-                  <a 
+                  <a
                     href={announcement.officialUrl}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition hover:bg-muted/50 text-foreground`}
                   >
@@ -140,61 +140,61 @@ export default function AnnouncementModal() {
                   </a>
                 )}
                 {announcement.tutorialUrl && (
-                  <a 
+                  <a
                     href={announcement.tutorialUrl}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition hover:bg-muted/50 text-primary`}
                   >
                     <span>📖</span>
-                    <span>教程</span>
+                    <span>{t('announcement.tutorial')}</span>
                   </a>
                 )}
                 {announcement.qqGroup && (
-                  <a 
+                  <a
                     href={announcement.qqGroupUrl || '#'}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition hover:bg-muted/50 text-primary`}
                   >
                     <MessageCircle size={14} />
-                    <span>QQ群</span>
+                    <span>{t('announcement.qqGroup')}</span>
                   </a>
                 )}
               </div>
             </div>
           )}
 
-          {/* 续杯交流群 */}
+          {/* Refill / community group */}
           {announcement.buyGroup && (
             <div className={`mt-3 p-4 rounded-xl bg-muted/30`}>
-              <p className={`text-sm font-medium mb-3 text-foreground`}>账号购买需求：</p>
+              <p className={`text-sm font-medium mb-3 text-foreground`}>{t('announcement.buyRequest')}</p>
               <div className="space-y-2">
                 {announcement.buyUrl && (
-                  <a 
+                  <a
                     href={announcement.buyUrl}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-blue-500 hover:text-blue-400 text-sm"
                   >
                     <ExternalLink size={14} className="shrink-0" />
-                    <span>在线购买</span>
+                    <span>{t('announcement.buyOnline')}</span>
                   </a>
                 )}
                 {announcement.refillTutorialUrl && (
-                  <a 
+                  <a
                     href={announcement.refillTutorialUrl}
-                    target="_blank" 
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-blue-500 hover:text-blue-400 text-sm"
                   >
                     <ExternalLink size={14} className="shrink-0" />
-                    <span>Kiro续杯教程</span>
+                    <span>{t('announcement.kiroRefillTutorial')}</span>
                   </a>
                 )}
-                <a 
+                <a
                   href={announcement.buyGroupUrl || '#'}
-                  target="_blank" 
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-blue-500 hover:text-blue-400 text-sm"
                 >
@@ -206,22 +206,22 @@ export default function AnnouncementModal() {
           )}
         </div>
 
-        {/* 底部按钮 */}
+        {/* Footer buttons */}
         <div className="px-6 pb-6" style={{ padding: 'var(--app-space-md)', paddingTop: 0 }}>
           <label className={`flex items-center gap-3 mb-4 cursor-pointer select-none text-foreground`}>
             <Checkbox
               checked={agreed}
               onCheckedChange={setAgreed}
             />
-            <span className="text-sm">我已阅读并知晓以上内容</span>
+            <span className="text-sm">{t('announcement.iHaveRead')}</span>
           </label>
           <div className="flex gap-3">
             <button
               onClick={() => handleClose(false)}
               disabled={!agreed}
               className={`flex-1 py-3 rounded-xl font-medium transition-all ${
-                agreed 
-                  ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90' 
+                agreed
+                  ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90'
                   : `${colors.btnDisabled} cursor-not-allowed`
               }`}
             >

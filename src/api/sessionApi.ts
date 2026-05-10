@@ -2,32 +2,32 @@ import { invoke } from '@tauri-apps/api/core'
 import { IdeSession, SessionSummary } from '@/types/session'
 
 export const sessionApi = {
-  // 列出所有 workspace
+  // List all workspaces
   async listWorkspaces(): Promise<string[]> {
     return invoke('list_workspaces')
   },
 
-  // 列出指定 workspace 的 sessions
+  // List sessions for the specified workspace
   async listSessions(workspaceHash: string): Promise<SessionSummary[]> {
     return invoke('list_sessions', { workspaceHash })
   },
 
-  // 加载完整 session
+  // Load a full session
   async loadSession(workspaceHash: string, sessionId: string): Promise<IdeSession> {
     return invoke('load_session', { workspaceHash, sessionId })
   },
 
-  // 删除 session
+  // Delete a session
   async deleteSession(workspaceHash: string, sessionId: string): Promise<void> {
     return invoke('delete_session', { workspaceHash, sessionId })
   },
 
-  // 删除整个 workspace
+  // Delete an entire workspace
   async deleteWorkspace(workspaceHash: string): Promise<void> {
     return invoke('delete_workspace', { workspaceHash })
   },
 
-  // 导出 session
+  // Export a session
   async exportSession(
     workspaceHash: string,
     sessionId: string,
@@ -36,7 +36,7 @@ export const sessionApi = {
     return invoke('export_session', { workspaceHash, sessionId, format })
   },
 
-  // 搜索 sessions
+  // Search sessions
   async searchSessions(query: string): Promise<SessionSummary[]> {
     return invoke('search_sessions', { query })
   },

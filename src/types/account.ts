@@ -93,7 +93,7 @@ export interface Account {
     addedAt?: string;
     quota?: number;
     used?: number;
-    // 扩展字段
+    // Extended fields
     clientId?: string;
     clientSecret?: string;
     _index?: number;

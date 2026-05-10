@@ -293,7 +293,7 @@ export default function SessionManager() {
 
   const formatDate = (timestamp?: number) => {
     if (!timestamp) return '-'
-    return new Date(timestamp * 1000).toLocaleString('zh-CN')
+    return new Date(timestamp * 1000).toLocaleString('en-US')
   }
 
   // 获取工作区的会话列表

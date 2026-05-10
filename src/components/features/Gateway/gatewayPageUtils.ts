@@ -550,7 +550,7 @@ const buildTopEntries = (values: Record<string, number>, total: number, limit = 
       if (right[1] !== left[1]) {
         return right[1] - left[1]
       }
-      return left[0].localeCompare(right[0], 'zh-CN')
+      return left[0].localeCompare(right[0], 'en-US')
     })
     .slice(0, limit)
     .map(([label, count]) => ({

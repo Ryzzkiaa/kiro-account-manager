@@ -27,7 +27,7 @@ export async function applyMachineGuid(account, settings = {}) {
     const newMachineId = await invoke('generate_machine_guid')
     await invoke('set_custom_machine_guid', { newGuid: newMachineId })
   } catch {
-    // 机器码操作失败不阻断切换流程
+    // Machine ID operation failure should not block the switch flow
   }
 
   return account

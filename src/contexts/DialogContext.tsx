@@ -5,15 +5,15 @@ import UpdateDialog from '../components/shared/UpdateDialog'
 const DialogContext = createContext(null)
 
 /**
- * 全局弹窗 Provider
+ * Global dialog provider
  */
 export function DialogProvider({ children }) {
   const [dialog, setDialog] = useState(null)
   const [resolveRef, setResolveRef] = useState(null)
-  // 更新弹窗状态
+  // Update dialog state
   const [updateDialog, setUpdateDialog] = useState(null)
 
-  // 显示确认弹窗，返回 Promise<boolean>
+  // Show confirm dialog, returns Promise<boolean>
   const showConfirm = useCallback((title, message, options = {}) => {
     return new Promise((resolve) => {
       setResolveRef(() => resolve)
@@ -26,7 +26,7 @@ export function DialogProvider({ children }) {
     })
   }, [])
 
-  // 显示成功弹窗
+  // Show success dialog
   const showSuccess = useCallback((title, message, rawData = null) => {
     return new Promise((resolve) => {
       setResolveRef(() => resolve)
@@ -38,7 +38,7 @@ export function DialogProvider({ children }) {
     })
   }, [])
 
-  // 显示错误弹窗
+  // Show error dialog
   const showError = useCallback((title, message) => {
     return new Promise((resolve) => {
       setResolveRef(() => resolve)
@@ -49,7 +49,7 @@ export function DialogProvider({ children }) {
     })
   }, [])
 
-  // 显示信息弹窗
+  // Show info dialog
   const showInfo = useCallback((title, message) => {
     return new Promise((resolve) => {
       setResolveRef(() => resolve)
@@ -60,12 +60,12 @@ export function DialogProvider({ children }) {
     })
   }, [])
 
-  // 显示更新弹窗
+  // Show update dialog
   const showUpdate = useCallback((updateInfo, update) => {
     setUpdateDialog({ updateInfo, update })
   }, [])
 
-  // 关闭更新弹窗
+  // Close update dialog
   const closeUpdate = useCallback(() => {
     setUpdateDialog(null)
   }, [])
@@ -111,7 +111,7 @@ export function DialogProvider({ children }) {
 }
 
 /**
- * 使用全局弹窗 Hook
+ * Hook to use the global dialog
  */
 export function useDialog() {
   const context = useContext(DialogContext)

@@ -55,28 +55,28 @@ function GatewayConfig({
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <Server size={16} />
-              <div className={`font-semibold text-foreground`}>网关配置</div>
+              <div className={`font-semibold text-foreground`}>Gateway Configuration</div>
             </div>
             <div className="flex items-center gap-2">
-              {hasFieldErrors ? <Badge variant="destructive">配置待修正</Badge> : null}
-              {hasUnsavedChanges ? <Badge variant="secondary">未保存变更</Badge> : <Badge variant="default">已同步</Badge>}
+              {hasFieldErrors ? <Badge variant="destructive">Needs correction</Badge> : null}
+              {hasUnsavedChanges ? <Badge variant="secondary">Unsaved changes</Badge> : <Badge variant="default">In sync</Badge>}
             </div>
           </div>
 
           <div className={`text-sm text-muted-foreground`}>
-            配置监听地址、账号路由、安全策略等核心参数
+            Configure listen address, account routing, security policy, and other core parameters
           </div>
 
           <div className="flex flex-col gap-6 pt-2">
-            {/* 网络配置 */}
+            {/* Network configuration */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-foreground flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full"></div>
-                网络配置
+                Network Configuration
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label>监听地址</Label>
+                  <Label>Listen Address</Label>
                   <Input
                     value={config.host}
                     onChange={(e) => setField('host', e.target.value || '127.0.0.1')}
@@ -86,7 +86,7 @@ function GatewayConfig({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label>端口</Label>
+                  <Label>Port</Label>
                   <Input
                     type="number"
                     value={config.port}
@@ -118,16 +118,16 @@ function GatewayConfig({
               </div>
             </div>
 
-            {/* 客户端认证 */}
+            {/* Client Authentication */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-foreground flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full"></div>
-                客户端认证
+                Client Authentication
               </div>
               
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <Label>客户端 API Keys</Label>
+                  <Label>Client API Keys</Label>
                   <div className="flex gap-2">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -138,10 +138,10 @@ function GatewayConfig({
                           className="h-8 gap-1"
                         >
                           <Dice6 className="h-3.5 w-3.5" />
-                          生成
+                          Generate
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>随机生成并添加</TooltipContent>
+                      <TooltipContent>Randomly generate and add</TooltipContent>
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -158,22 +158,22 @@ function GatewayConfig({
                           className="h-8 gap-1"
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          添加
+                          Add
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>添加新 Key</TooltipContent>
+                      <TooltipContent>Add a new key</TooltipContent>
                     </Tooltip>
                   </div>
                 </div>
 
-                {/* API Keys 表格 */}
+                {/* API Keys table */}
                 <div className="border rounded-lg overflow-hidden">
                   <div className="bg-muted/50 border-b">
                     <div className="flex text-sm">
                       <div className="flex-shrink-0 w-[60px] p-3 font-semibold">#</div>
                       <div className="flex-1 p-3 font-semibold">API Key</div>
-                      <div className="flex-shrink-0 w-[100px] p-3 font-semibold text-center">启用</div>
-                      <div className="flex-shrink-0 w-[80px] p-3 font-semibold">操作</div>
+                      <div className="flex-shrink-0 w-[100px] p-3 font-semibold text-center">Enabled</div>
+                      <div className="flex-shrink-0 w-[80px] p-3 font-semibold">Action</div>
                     </div>
                   </div>
                   
@@ -187,12 +187,12 @@ function GatewayConfig({
                       if (rawKeys.length === 0) {
                         return (
                           <div className="p-6 text-center text-sm text-muted-foreground">
-                            暂无 API Key，点击"生成"或"添加"按钮创建
+                            No API keys yet. Click "Generate" or "Add" to create one.
                           </div>
                         )
                       }
 
-                      // 解析 Key 的启用状态（使用 #disabled# 前缀标记禁用的 Key）
+                      // Parse each key's enabled state (#disabled# prefix marks disabled keys)
                       const keys = rawKeys.map((rawKey: string) => {
                         const isDisabled = rawKey.startsWith('#disabled#')
                         const key = isDisabled ? rawKey.substring(10) : rawKey
@@ -252,7 +252,7 @@ function GatewayConfig({
                               }}
                               className="h-7 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
                             >
-                              删除
+                              Delete
                             </Button>
                           </div>
                         </div>
@@ -266,40 +266,40 @@ function GatewayConfig({
                 )}
                 
                 <div className="text-xs text-muted-foreground">
-                  客户端可使用任意已启用的 Key 进行认证，禁用的 Key 不会被使用
+                  Clients can authenticate with any enabled key; disabled keys are not used.
                 </div>
               </div>
             </div>
 
-            {/* 账号路由 */}
+            {/* Account routing */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-foreground flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full"></div>
-                账号路由
+                Account Routing
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label>账号来源</Label>
+                  <Label>Account Source</Label>
                   <Select value={config.accountMode} onValueChange={(v) => setField('accountMode', v || 'single')}>
                     <SelectTrigger className={fieldErrors.accountMode ? 'border-red-500' : ''}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="single">指定单账号</SelectItem>
-                      <SelectItem value="group">按分组账号池</SelectItem>
-                      <SelectItem value="pool">账号管理池（推荐）</SelectItem>
+                      <SelectItem value="single">Single specific account</SelectItem>
+                      <SelectItem value="group">Group-based pool</SelectItem>
+                      <SelectItem value="pool">Account manager pool (Recommended)</SelectItem>
                     </SelectContent>
                   </Select>
                   {fieldErrors.accountMode && <div className="text-xs text-red-500">{fieldErrors.accountMode}</div>}
                   <div className="text-xs text-muted-foreground">
-                    {config.accountMode === 'single' && '固定使用一个账号'}
-                    {config.accountMode === 'group' && '使用指定分组的账号'}
-                    {config.accountMode === 'pool' && '使用所有可用账号，最大化资源利用'}
+                    {config.accountMode === 'single' && 'Always use a single fixed account'}
+                    {config.accountMode === 'group' && 'Use accounts from the specified group'}
+                    {config.accountMode === 'pool' && 'Use every available account to maximize utilization'}
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label>路由策略</Label>
+                  <Label>Routing Strategy</Label>
                   <Select value={config.strategy} onValueChange={(v) => setField('strategy', v || 'round_robin')}>
                     <SelectTrigger>
                       <SelectValue />
@@ -308,58 +308,58 @@ function GatewayConfig({
                       <SelectItem value="round_robin">
                         <div className="flex items-center gap-2">
                           <RotateCw size={14} />
-                          <span>轮询</span>
+                          <span>Round Robin</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="balanced">
                         <div className="flex items-center gap-2">
                           <Scale size={14} />
-                          <span>均衡使用</span>
+                          <span>Balanced Usage</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="most_quota">
                         <div className="flex items-center gap-2">
                           <TrendingUp size={14} />
-                          <span>优先剩余额度</span>
+                          <span>Most Remaining Quota</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="random">
                         <div className="flex items-center gap-2">
                           <Shuffle size={14} />
-                          <span>随机</span>
+                          <span>Random</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="weighted_random">
                         <div className="flex items-center gap-2">
                           <Zap size={14} />
-                          <span>加权随机</span>
+                          <span>Weighted Random</span>
                         </div>
                       </SelectItem>
                       <SelectItem value="least_connections">
                         <div className="flex items-center gap-2">
                           <Activity size={14} />
-                          <span>最少连接</span>
+                          <span>Least Connections</span>
                         </div>
                       </SelectItem>
                     </SelectContent>
                   </Select>
                   <div className="text-xs text-muted-foreground">
-                    {config.strategy === 'balanced' && '优先使用成功次数最少的账号'}
-                    {config.strategy === 'round_robin' && '按顺序轮流使用账号'}
-                    {config.strategy === 'most_quota' && '优先使用剩余配额最多的账号'}
-                    {config.strategy === 'random' && '随机选择账号'}
-                    {config.strategy === 'weighted_random' && '根据健康分数加权随机'}
-                    {config.strategy === 'least_connections' && '优先使用活跃连接最少的账号'}
+                    {config.strategy === 'balanced' && 'Prefer the account with the fewest successful calls'}
+                    {config.strategy === 'round_robin' && 'Cycle through accounts in order'}
+                    {config.strategy === 'most_quota' && 'Prefer the account with the most remaining quota'}
+                    {config.strategy === 'random' && 'Pick an account at random'}
+                    {config.strategy === 'weighted_random' && 'Weighted random based on health score'}
+                    {config.strategy === 'least_connections' && 'Prefer the account with the fewest active connections'}
                   </div>
                 </div>
               </div>
 
               {config.accountMode === 'single' && (
                 <div className="flex flex-col gap-1.5">
-                  <Label>指定账号</Label>
+                  <Label>Specific Account</Label>
                   <Select value={config.accountId} onValueChange={(v) => setField('accountId', v)}>
                     <SelectTrigger className={fieldErrors.accountId ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="选择一个账号" />
+                      <SelectValue placeholder="Select an account" />
                     </SelectTrigger>
                     <SelectContent>
                       {accountOptions.map(opt => (
@@ -373,10 +373,10 @@ function GatewayConfig({
 
               {config.accountMode === 'group' && (
                 <div className="flex flex-col gap-1.5">
-                  <Label>账号分组</Label>
+                  <Label>Account Group</Label>
                   <Select value={config.groupId} onValueChange={(v) => setField('groupId', v)}>
                     <SelectTrigger className={fieldErrors.groupId ? 'border-red-500' : ''}>
-                      <SelectValue placeholder="选择一个分组" />
+                      <SelectValue placeholder="Select a group" />
                     </SelectTrigger>
                     <SelectContent>
                       {groupOptions.map(opt => (
@@ -389,17 +389,17 @@ function GatewayConfig({
               )}
             </div>
 
-            {/* 安全与访问 */}
+            {/* Security & Access */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-foreground flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full"></div>
-                安全与访问
+                Security & Access
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/30">
                   <div className="flex flex-col gap-1">
-                    <Label>仅本机访问（推荐）</Label>
-                    <div className="text-xs text-muted-foreground">开启后只允许 127.0.0.1/::1 访问，拒绝局域网其他设备</div>
+                    <Label>Local-only Access (Recommended)</Label>
+                    <div className="text-xs text-muted-foreground">When enabled, only 127.0.0.1/::1 is allowed; other LAN devices are rejected.</div>
                   </div>
                   <Switch
                     checked={!!config.localOnly}
@@ -411,8 +411,8 @@ function GatewayConfig({
 
                 {!config.localOnly && (
                   <div className="flex flex-col gap-1.5">
-                    <Label>IP 白名单（允许远程访问）</Label>
-                    <div className="text-xs text-muted-foreground">允许局域网其他设备访问，支持单个 IP 或 CIDR，每行或逗号分隔</div>
+                    <Label>IP Allowlist (Allow Remote Access)</Label>
+                    <div className="text-xs text-muted-foreground">Allow other LAN devices. Supports single IPs or CIDR, one per line or comma-separated.</div>
                     <Textarea
                       placeholder={'192.168.1.10\n10.0.0.0/24'}
                       rows={2}
@@ -426,15 +426,15 @@ function GatewayConfig({
               </div>
             </div>
 
-            {/* 高级选项 */}
+            {/* Advanced options */}
             <div className="space-y-3">
               <div className="text-sm font-medium text-foreground flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full"></div>
-                高级选项
+                Advanced Options
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label>切换阈值 (%)</Label>
+                  <Label>Switch Threshold (%)</Label>
                   <Input
                     type="number"
                     value={config.threshold}
@@ -442,11 +442,11 @@ function GatewayConfig({
                     max={100}
                     onChange={(e) => setField('threshold', Number(e.target.value) || 90)}
                   />
-                  <div className="text-xs text-muted-foreground">账号使用率达到该值时切换</div>
+                  <div className="text-xs text-muted-foreground">Switch when account usage reaches this value</div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label>日志级别</Label>
+                  <Label>Log Level</Label>
                   <Select value={config.logLevel} onValueChange={(v) => setField('logLevel', v || 'debug')}>
                     <SelectTrigger>
                       <SelectValue />
@@ -462,8 +462,8 @@ function GatewayConfig({
 
                 <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/30">
                   <div className="flex flex-col gap-1">
-                    <Label>自动启动</Label>
-                    <div className="text-xs text-muted-foreground">勾选后立即启动反代，并在应用启动时自动启动</div>
+                    <Label>Auto Start</Label>
+                    <div className="text-xs text-muted-foreground">Starts the proxy immediately and on app launch</div>
                   </div>
                   <Switch
                     checked={!!config.enabled}
@@ -475,9 +475,9 @@ function GatewayConfig({
           </div>
 
           {hasFieldErrors ? (
-            <ThemedAlert color="red" variant="light" title="保存前需修正" colors={colors}>
+            <ThemedAlert color="red" variant="light" title="Fix before saving" colors={colors}>
               <div className={`text-sm text-muted-foreground`}>
-                {Object.values(fieldErrors).join('；')}
+                {Object.values(fieldErrors).join('; ')}
               </div>
             </ThemedAlert>
           ) : (

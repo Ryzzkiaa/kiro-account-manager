@@ -1,7 +1,7 @@
-// i18n 工具函数（仅支持中文）
+// i18n utility functions (English only)
 import i18n from 'i18next'
 
-// 切换语言（保留接口兼容性）
+// Change language (kept for interface compatibility)
 export const changeLanguage = async (lng) => {
-  await i18n.changeLanguage(lng || 'zh-CN')
+  await i18n.changeLanguage(lng || 'en-US')
 }

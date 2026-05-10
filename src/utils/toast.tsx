@@ -1,23 +1,23 @@
-// Toast 通知工具
+// Toast notification utilities
 import toast from 'react-hot-toast'
 
-// 用于防止重复显示相同消息
+// Used to prevent duplicate identical messages
 const activeToasts = new Map()
 
 /**
- * 防重复显示的包装函数
+ * Wrapper that prevents duplicate toasts with the same message.
  */
 const showToastOnce = (toastFn, message, options: any = {}) => {
-  // 如果相同消息已经在显示，直接返回
+  // If the same message is already showing, return the existing id
   if (activeToasts.has(message)) {
     return activeToasts.get(message)
   }
 
-  // 显示新的 toast
+  // Show a new toast
   const toastId = toastFn(message, options)
   activeToasts.set(message, toastId)
 
-  // 在 toast 消失后清理记录
+  // Clean up the record after the toast disappears
   setTimeout(() => {
     activeToasts.delete(message)
   }, options.duration || 3000)
@@ -26,7 +26,7 @@ const showToastOnce = (toastFn, message, options: any = {}) => {
 }
 
 /**
- * 成功提示
+ * Success toast.
  */
 export const showSuccess = (message, options = {}) => {
   return showToastOnce(
@@ -45,7 +45,7 @@ export const showSuccess = (message, options = {}) => {
 }
 
 /**
- * 错误提示
+ * Error toast.
  */
 export const showError = (message, options = {}) => {
   return showToastOnce(
@@ -64,7 +64,7 @@ export const showError = (message, options = {}) => {
 }
 
 /**
- * 警告提示
+ * Warning toast.
  */
 export const showWarning = (message, options = {}) => {
   return showToastOnce(
@@ -84,7 +84,7 @@ export const showWarning = (message, options = {}) => {
 }
 
 /**
- * 普通提示
+ * Info toast.
  */
 export const showInfo = (message, options = {}) => {
   return showToastOnce(
@@ -104,9 +104,9 @@ export const showInfo = (message, options = {}) => {
 }
 
 /**
- * 加载提示
+ * Loading toast.
  */
-export const showLoading = (message = '加载中...', options = {}) => {
+export const showLoading = (message = 'Loading...', options = {}) => {
   return toast.loading(message, {
     position: 'top-center',
     style: {
@@ -118,15 +118,15 @@ export const showLoading = (message = '加载中...', options = {}) => {
 }
 
 /**
- * Promise 提示（自动处理成功/失败）
+ * Promise toast (auto-handles success/failure).
  */
 export const showPromise = (promise, messages: any = {}) => {
   return toast.promise(
     promise,
     {
-      loading: messages.loading || '处理中...',
-      success: messages.success || '操作成功',
-      error: messages.error || '操作失败'},
+      loading: messages.loading || 'Processing...',
+      success: messages.success || 'Operation succeeded',
+      error: messages.error || 'Operation failed'},
     {
       position: 'top-center',
       style: {
@@ -136,10 +136,10 @@ export const showPromise = (promise, messages: any = {}) => {
 }
 
 /**
- * 注意：确认对话框请使用 DialogContext 的 showConfirm
+ * Note: for confirmation dialogs use DialogContext's showConfirm
  * import { useDialog } from '@/contexts/DialogContext'
  * const { showConfirm } = useDialog()
- * const confirmed = await showConfirm('标题', '消息')
+ * const confirmed = await showConfirm('Title', 'Message')
  */
 
 export default toast
